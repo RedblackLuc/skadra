@@ -122,7 +122,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
 <body>
 <header id="hdr"></header>
 <main id="app" aria-live="polite"></main>
-<footer>SKADRA 0.4. Dane zostają w tej przeglądarce. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty.</footer>
+<footer>SKADRA 0.5. Dane zostają w tej przeglądarce albo w Twoim pliku na Dysku Google, jeśli go połączysz. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty.</footer>
 <script>
 /* Silnik SKADRA v1.3 (30.11.2026)
  * Jawne reguły treningowe dla biegacza. Bez uczenia maszynowego: moduł Uczenie to średnia ważona
@@ -2085,6 +2085,332 @@ table.plan tr.editor td { background: var(--brand-soft); }
 
 </script>
 <script>
+/* SKADRA: synchronizacja danych między urządzeniami przez plik na Dysku Google.
+   Scalanie trójstronne: baza (stan po ostatniej synchronizacji), dane lokalne, dane z Dysku.
+   Zmiana po jednej stronie wygrywa; zmiana po obu stronach: wygrywa to urządzenie, chyba że
+   reguła mówi inaczej (plan edytowany ręcznie, RPE wpisane zamiast szacowanego). Usunięcie
+   przegrywa ze zmianą, żeby nie stracić danych. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SkadraSync = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const VERSION = '1.0.0';
+  const FILE_NAME = 'SKADRA-dane.json';
+  const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  const SIMPLE_MAX = 5 * 1024 * 1024; // Drive: prosty zapis do 5 MB, powyżej zapis wznawialny
+  const DUP_MS = 120000; // ten sam trening z pliku wczytany na dwóch urządzeniach: start ±120 s
+  const TOMB = '_tomb', TOMB_KEEP_MS = 400 * 864e5; // ślady usunięć: kto usunął wpis i jaki był jego odcisk
+
+  // ---------- odcisk danych ----------
+  function stable(v) {
+    if (v === null || v === undefined || typeof v !== 'object') return v === undefined ? 'null' : JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+    const ks = Object.keys(v).filter((k) => v[k] !== undefined).sort();
+    return '{' + ks.map((k) => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+  }
+  function hash(str) {
+    let h1 = 0x811c9dc5, h2 = 5381;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 16777619);
+      h2 = (Math.imul(h2, 33) + c) | 0;
+    }
+    return (h1 >>> 0).toString(36) + '.' + (h2 >>> 0).toString(36) + '.' + str.length.toString(36);
+  }
+  const hv = (v) => hash(stable(v));
+
+  // ---------- opis danych SKADRA ----------
+  const ARR = {
+    sessions: (x) => (x && x.id != null ? 'i' + x.id : null),
+    races: (x) => (x && x.id != null ? 'i' + x.id : null),
+    mornings: (x) => (x && x.date ? 'd' + x.date : null),
+    predictions: (x) => (x && x.date ? x.distKm + '|' + x.date : null),
+    accepted: (x) => (x && x.key != null ? x.key + '|' + x.date + '|' + x.value : null)
+  };
+  const MAP = { decided: 1, weekPlans: 1 };
+  const PREFER = {
+    sessions: (L, R) => (L.rpeEstimated && !R.rpeEstimated ? 'r' : 'l'),
+    weekPlans: (L, R) => (R && R.edited && !(L && L.edited) ? 'r' : 'l')
+  };
+
+  function toMap(arr, keyFn) {
+    const map = {}, order = [];
+    (arr || []).forEach((x) => {
+      let k = keyFn(x);
+      if (k == null) k = 'h' + hv(x);
+      if (Object.prototype.hasOwnProperty.call(map, k)) {
+        if (hv(map[k]) === hv(x)) return;
+        let n = 2; while (Object.prototype.hasOwnProperty.call(map, k + '#' + n)) n++;
+        k = k + '#' + n;
+      }
+      map[k] = x; order.push(k);
+    });
+    return { map, order };
+  }
+
+  function snapshot(s) {
+    const out = { a: {}, m: {}, v: {} };
+    if (!s || typeof s !== 'object') return out;
+    Object.keys(s).forEach((k) => {
+      if (ARR[k] && Array.isArray(s[k])) {
+        const t = toMap(s[k], ARR[k]); out.a[k] = {};
+        t.order.forEach((key) => { out.a[k][key] = hv(t.map[key]); });
+      } else if (MAP[k] && s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) {
+        out.m[k] = {};
+        Object.keys(s[k]).forEach((key) => { out.m[k][key] = hv(s[k][key]); });
+      } else out.v[k] = hv(s[k]);
+    });
+    return out;
+  }
+
+  // wybór jednej wartości: bh = odcisk w bazie (albo brak), L/R = wartości, hasL/hasR = czy istnieją
+  function pick(bh, L, R, hasL, hasR, prefer) {
+    const b = bh == null ? null : bh, hL = hasL ? hv(L) : null, hR = hasR ? hv(R) : null;
+    const lc = hL !== b, rc = hR !== b;
+    if (!rc) return { has: hasL, val: L, src: 'l' };
+    if (!lc) return { has: hasR, val: R, src: hasR ? (hasL ? 'r-upd' : 'r-add') : (hasL ? 'r-del' : 'l') };
+    if (hL === hR) return { has: hasL, val: L, src: 'l' };
+    if (!hasL) return { has: true, val: R, src: 'c-keep' };
+    if (!hasR) return { has: true, val: L, src: 'c-keep' };
+    return prefer && prefer(L, R) === 'r' ? { has: true, val: R, src: 'c-r' } : { has: true, val: L, src: 'c-l' };
+  }
+
+  // Ślady usunięć z obu stron; zostaje nowszy, starsze niż 400 dni odpadają.
+  function mergeTombs(a, b, now) {
+    const out = {};
+    [a, b].forEach((t) => {
+      if (!t || typeof t !== 'object') return;
+      Object.keys(t).forEach((k) => {
+        const src = t[k];
+        if (!src || typeof src !== 'object') return;
+        Object.keys(src).forEach((key) => {
+          const e = src[key];
+          if (!e || typeof e.t !== 'number' || now - e.t > TOMB_KEEP_MS) return;
+          out[k] = out[k] || {};
+          const cur = out[k][key];
+          if (!cur || e.t > cur.t) out[k][key] = { t: e.t, h: e.h };
+        });
+      });
+    });
+    return out;
+  }
+
+  function count(stats, src) {
+    if (src === 'r-upd' || src === 'r-add' || src === 'r-del' || src === 'c-r') stats.fromRemote++;
+    if (src === 'r-add') stats.added++;
+    if (src === 'r-upd') stats.updated++;
+    if (src === 'r-del') stats.removed++;
+    if (src[0] === 'c') stats.conflicts++;
+  }
+
+  // Usunięcie z Dysku przyjmuję tylko ze śladem usunięcia. Brak wpisu bez śladu oznacza, że ktoś nadpisał
+  // plik starszą wersją (dwa urządzenia zapisały naraz), więc wpis zostaje i wraca na Dysk.
+  function merge3(base, local, remote, opts) {
+    const B = base && base.a ? base : snapshot(null), now = (opts && opts.now) || Date.now();
+    local = local || {}; remote = remote || {};
+    const out = {}, stats = { fromRemote: 0, added: 0, updated: 0, removed: 0, conflicts: 0, duplicates: 0, kept: 0 };
+    const tomb = mergeTombs(local[TOMB], remote[TOMB], now), rTomb = remote[TOMB] && typeof remote[TOMB] === 'object' ? remote[TOMB] : {};
+    function decide(k, key, bh, L, R, hasL, hasR) {
+      let p = pick(bh, L, R, hasL, hasR, PREFER[k]);
+      const tk = tomb[k] || {};
+      if (p.src === 'r-del' && !(rTomb[k] && rTomb[k][key])) p = { has: true, val: L, src: 'keep' };
+      if (p.has && tk[key]) {
+        if (tk[key].h === hv(p.val)) p = { has: false, src: 'stale' }; // usunięty wpis wrócił przez nadpisanie pliku
+        else delete tk[key]; // wpis dodany od nowa albo zmieniony po usunięciu: zostaje
+      }
+      if (!p.has && !hasL && bh != null && !tk[key]) { tomb[k] = tk; tk[key] = { t: now, h: bh }; } // usunięte na tym urządzeniu
+      if (p.src === 'keep') stats.kept++; else if (p.src !== 'stale') count(stats, p.src);
+      return p;
+    }
+    const keys = [];
+    [local, remote].forEach((o) => Object.keys(o).forEach((k) => { if (k !== TOMB && !keys.includes(k)) keys.push(k); }));
+    Object.keys(B.v).concat(Object.keys(B.a), Object.keys(B.m)).forEach((k) => { if (k !== TOMB && !keys.includes(k)) keys.push(k); });
+    keys.forEach((k) => {
+      const hasL = Object.prototype.hasOwnProperty.call(local, k), hasR = Object.prototype.hasOwnProperty.call(remote, k);
+      if (ARR[k] && (Array.isArray(local[k]) || Array.isArray(remote[k]))) {
+        const l = toMap(Array.isArray(local[k]) ? local[k] : [], ARR[k]), r = toMap(Array.isArray(remote[k]) ? remote[k] : [], ARR[k]), b = B.a[k] || {};
+        // kolejność z Dysku, nowe wpisy z tego urządzenia na końcu: wszystkie urządzenia dochodzą do tej samej kolejności
+        const order = r.order.slice(); l.order.forEach((x) => { if (!order.includes(x)) order.push(x); });
+        Object.keys(b).forEach((x) => { if (!order.includes(x)) order.push(x); });
+        const res = [];
+        order.forEach((key) => { const p = decide(k, key, b[key], l.map[key], r.map[key], key in l.map, key in r.map); if (p.has) res.push(p.val); });
+        out[k] = res;
+      } else if (MAP[k] && ((local[k] && typeof local[k] === 'object') || (remote[k] && typeof remote[k] === 'object'))) {
+        const l = local[k] && typeof local[k] === 'object' ? local[k] : {}, r = remote[k] && typeof remote[k] === 'object' ? remote[k] : {}, b = B.m[k] || {};
+        const order = Object.keys(r); Object.keys(l).forEach((x) => { if (!order.includes(x)) order.push(x); });
+        Object.keys(b).forEach((x) => { if (!order.includes(x)) order.push(x); });
+        const res = {};
+        order.forEach((key) => { const p = decide(k, key, b[key], l[key], r[key], key in l, key in r); if (p.has) res[key] = p.val; });
+        out[k] = res;
+      } else if (k === 'created' && hasL && hasR && local[k] && remote[k]) {
+        out[k] = String(local[k]) < String(remote[k]) ? local[k] : remote[k];
+      } else if (k === 'version' && hasL && hasR) {
+        out[k] = Math.max(Number(local[k]) || 0, Number(remote[k]) || 0);
+      } else {
+        const p = pick(B.v[k], local[k], remote[k], hasL, hasR, null);
+        count(stats, p.src);
+        if (p.has) out[k] = p.val;
+      }
+    });
+    stats.duplicates = dedupeSessions(out);
+    Object.keys(tomb).forEach((k) => { if (!Object.keys(tomb[k]).length) delete tomb[k]; });
+    if (Object.keys(tomb).length) out[TOMB] = tomb;
+    return { state: out, stats };
+  }
+
+  // Ten sam trening (plik z zegarka albo Strava) wczytany na dwóch urządzeniach dostaje dwa różne id.
+  // Zostawiam jeden: z wpisanym RPE przed szacowanym, potem mniejsze id (wynik ten sam na każdym urządzeniu).
+  function better(a, b) {
+    const sa = a.rpeEstimated ? 0 : 1, sb = b.rpeEstimated ? 0 : 1;
+    if (sa !== sb) return sa > sb;
+    return String(a.id) < String(b.id);
+  }
+  function dedupeSessions(st) {
+    if (!Array.isArray(st.sessions)) return 0;
+    const timed = st.sessions.map((s) => ({ s, t: s && s.analysis && s.analysis.start ? Date.parse(s.analysis.start) : NaN }))
+      .filter((x) => isFinite(x.t)).sort((p, q) => p.t - q.t);
+    const drop = new Set();
+    for (let i = 0; i < timed.length; i++) {
+      const a = timed[i].s;
+      if (drop.has(a.id)) continue;
+      for (let j = i + 1; j < timed.length && timed[j].t - timed[i].t <= DUP_MS; j++) {
+        const b = timed[j].s;
+        if (a.id === b.id || drop.has(b.id) || a.date !== b.date) continue;
+        if (better(a, b)) drop.add(b.id); else { drop.add(a.id); break; }
+      }
+    }
+    if (!drop.size) return 0;
+    st.sessions = st.sessions.filter((s) => !drop.has(s.id));
+    if (Array.isArray(st.races)) st.races = st.races.filter((r) => !drop.has(r.id));
+    return drop.size;
+  }
+
+  function normalize(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d) || !d.profile || typeof d.profile !== 'object' || !Array.isArray(d.sessions)) return null;
+    ['mornings', 'races', 'predictions', 'accepted'].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
+    ['decided', 'weekPlans'].forEach((k) => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+    return d;
+  }
+
+  // ---------- Dysk Google (REST, token z logowania Google w przeglądarce) ----------
+  function syncError(code, msg, status) { const e = new Error(msg); e.code = code; e.status = status; return e; }
+  function byteLen(text) { return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(text).length : unescape(encodeURIComponent(text)).length; }
+
+  function drive(opt) {
+    const f = opt.fetch, tok = opt.token;
+    const API = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files';
+    async function call(url, init) {
+      init = Object.assign({}, init || {});
+      init.headers = Object.assign({ Authorization: 'Bearer ' + tok() }, init.headers || {});
+      let r;
+      try { r = await f(url, init); } catch (e) { throw syncError('net', 'Brak połączenia z Dyskiem Google. Dane są zapisane na tym urządzeniu.'); }
+      if (r.status === 401) throw syncError('auth', 'Logowanie Google wygasło. Dotknij Synchronizuj.', 401);
+      if (r.status === 404) return null;
+      if (r.status === 403 || r.status === 429) {
+        let reason = '';
+        try { const j = await r.json(); reason = JSON.stringify(j); } catch (e) { /* brak treści */ }
+        if (r.status === 429 || /rateLimit|RateLimit|quota/i.test(reason)) throw syncError('rate', 'Dysk Google chwilowo ogranicza zapisy. Spróbuj za kilka minut.', r.status);
+        if (/storageQuota/i.test(reason)) throw syncError('full', 'Na Twoim Dysku Google brakuje miejsca.', r.status);
+        throw syncError('perm', 'Brak zgody na pliki Dysku. Odłącz Dysk, połącz ponownie i zaznacz zgodę.', r.status);
+      }
+      if (!r.ok) throw syncError('http', `Dysk Google odpowiedział błędem ${r.status}. Spróbuj później.`, r.status);
+      return r;
+    }
+    // Plik danych: wszystkie pliki o tej nazwie utworzone przez aplikację. Główny = najstarszy,
+    // więc każde urządzenie wybierze ten sam; pozostałe (dwa urządzenia utworzyły plik naraz) scalam i usuwam.
+    async function locate(hintId) {
+      const q = encodeURIComponent(`name='${FILE_NAME}' and trashed=false`);
+      const r = await call(`${API}?q=${q}&spaces=drive&fields=files(id,createdTime)&pageSize=20`);
+      const files = r ? ((await r.json()).files || []) : [];
+      files.sort((a, b) => (String(a.createdTime) < String(b.createdTime) ? -1 : String(a.createdTime) > String(b.createdTime) ? 1 : String(a.id) < String(b.id) ? -1 : 1));
+      if (files.length) return { id: files[0].id, extras: files.slice(1).map((x) => x.id) };
+      if (hintId) {
+        const m = await call(`${API}/${encodeURIComponent(hintId)}?fields=id,trashed`);
+        if (m) { const j = await m.json(); if (j && j.id && !j.trashed) return { id: j.id, extras: [] }; }
+      }
+      return { id: null, extras: [] };
+    }
+    async function version(id) {
+      const r = await call(`${API}/${encodeURIComponent(id)}?fields=version`);
+      if (!r) return null;
+      const j = await r.json();
+      return j && j.version != null ? String(j.version) : null;
+    }
+    async function download(id) {
+      const r = await call(`${API}/${encodeURIComponent(id)}?alt=media`);
+      if (!r) return null;
+      const text = await r.text();
+      let d;
+      try { d = JSON.parse(text); } catch (e) { throw syncError('bad', 'Plik SKADRA na Dysku jest uszkodzony. Nic nie nadpisałem.'); }
+      const n = normalize(d);
+      if (!n) throw syncError('bad', 'Plik SKADRA na Dysku nie zawiera danych aplikacji. Nic nie nadpisałem.');
+      return n;
+    }
+    const META = { name: FILE_NAME, mimeType: 'application/json', description: 'Dane aplikacji SKADRA. Nie edytuj ręcznie.' };
+    async function upload(id, text) {
+      const big = byteLen(text) > SIMPLE_MAX;
+      if (big) {
+        const start = await call(id ? `${UP}/${encodeURIComponent(id)}?uploadType=resumable&fields=id` : `${UP}?uploadType=resumable&fields=id`, {
+          method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/json' }, body: JSON.stringify(id ? {} : META)
+        });
+        const loc = start && start.headers.get('Location');
+        if (!loc) throw syncError('http', 'Dysk Google nie przyjął dużego pliku. Spróbuj później.');
+        const done = await call(loc, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: text });
+        return (await done.json()).id || id;
+      }
+      if (id) {
+        const r = await call(`${UP}/${encodeURIComponent(id)}?uploadType=media&fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: text });
+        if (!r) return upload(null, text); // plik usunięty w międzyczasie: tworzę nowy
+        return (await r.json()).id || id;
+      }
+      const bnd = 'skadra' + Math.random().toString(36).slice(2);
+      const body = `--${bnd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(META)}\r\n--${bnd}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${bnd}--`;
+      const r = await call(`${UP}?uploadType=multipart&fields=id`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${bnd}` }, body });
+      return (await r.json()).id;
+    }
+    async function trash(id) {
+      await call(`${API}/${encodeURIComponent(id)}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
+    }
+    return { locate, version, download, upload, trash };
+  }
+
+  // Jedna pełna synchronizacja: pobierz, scal, zapisz. Zwraca nowy stan i nową bazę.
+  // remote = null: na Dysku nie ma pliku (pierwsze połączenie albo plik usunięty), więc baza nie ma znaczenia.
+  async function pull(dr, hintId) {
+    const loc = await dr.locate(hintId);
+    const version = loc.id ? await dr.version(loc.id) : null; // numer wersji przed pobraniem: wykrywa zapis z innego urządzenia
+    let remote = loc.id ? await dr.download(loc.id) : null;
+    for (const x of loc.extras) {
+      const o = await dr.download(x).catch(() => null);
+      if (o) remote = remote ? merge3(null, remote, o).state : o;
+    }
+    return { loc, remote, version };
+  }
+  // Drive API v3 nie ma zapisu warunkowego, więc przed zapisem sprawdzam numer wersji pliku.
+  // Zmienił się = inne urządzenie zapisało w międzyczasie: pobieram jeszcze raz i scalam od nowa.
+  async function syncOnce(dr, base, local, hintId) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const { loc, remote, version } = await pull(dr, hintId);
+      // baza dotyczy pliku, z którym urządzenie synchronizowało się ostatnio; inny plik = tylko suma, bez usuwania
+      const useBase = !hintId || loc.id === hintId ? base : null;
+      const res = remote ? merge3(useBase, local, remote) : merge3(null, local, {});
+      let fileId = loc.id, uploaded = false;
+      if (!remote || loc.extras.length || hv(res.state) !== hv(remote)) {
+        if (loc.id && version != null && (await dr.version(loc.id)) !== version) continue;
+        fileId = await dr.upload(loc.id, JSON.stringify(res.state)); uploaded = true;
+      }
+      for (const x of loc.extras) await dr.trash(x).catch(() => null);
+      return { state: res.state, base: snapshot(res.state), fileId, stats: res.stats, uploaded, attempts: attempt + 1 };
+    }
+    throw syncError('busy', 'Inne urządzenie właśnie zapisuje dane na Dysku. Spróbuj za chwilę.');
+  }
+
+  return { VERSION, FILE_NAME, SCOPE, stable, hash, hv, snapshot, merge3, dedupeSessions, normalize, drive, pull, syncOnce };
+});
+
+</script>
+<script>
 /* SKADRA: aplikacja (MVP). Wymaga silnika SkadraEngine. */
 (function () {
   'use strict';
@@ -2102,6 +2428,10 @@ table.plan tr.editor td { background: var(--brand-soft); }
   const CONTEXT = [['alkohol', 'alkohol wczoraj'], ['infekcja', 'początek infekcji'], ['podróż', 'podróż, zmiana strefy czasowej']];
   let S = null, storageOk = true, tab = 'dzis', ctx = {}, pendingConfirm = null, importData = null;
   let fileQueue = [], fileDraft = null, viewAnalysisId = null, manualOpen = false, trenerOpen = false, trenerTopic = null, planEdit = null, importNote = null, busy = false, installEvt = null;
+  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync';
+  const driveOn = () => !!SY && /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(GCID);
+  let meta = { on: false }, gTok = null, gExp = 0, gClient = null, gWait = null, gisP = null, loginBusy = false;
+  let syncing = false, syncAgain = false, syncTimer = null, syncedRun = false, saveCount = 0, syncErr = null, manualSync = false;
 
   // ---------- narzędzia ----------
   const pad = (n) => String(n).padStart(2, '0');
@@ -2124,9 +2454,169 @@ table.plan tr.editor td { background: var(--brand-soft); }
 
   // ---------- zapis ----------
   function load() { try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) { storageOk = false; return null; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch (e) { storageOk = false; } }
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch (e) { storageOk = false; } }
+  function save() {
+    saveLocal(); saveCount++;
+    if (meta.on && S) { if (!meta.dirty) { meta.dirty = true; saveMeta(); } scheduleSync(3000); }
+  }
+  function normalizeState() { if (!S) return; S.weekPlans = S.weekPlans || {}; S.accepted = S.accepted || []; S.decided = S.decided || {}; S.predictions = S.predictions || []; S.races = S.races || []; S.mornings = S.mornings || []; }
   function newState(profile) {
     return { version: VERSION, created: today(), profile, sessions: [], mornings: [], races: [], predictions: [], accepted: [], decided: {}, weekPlans: {} };
+  }
+
+  // ---------- Dysk Google: jeden plik z danymi, scalanie z innymi urządzeniami ----------
+  function loadMeta() { try { const m = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); return m && typeof m === 'object' ? m : { on: false }; } catch (e) { return { on: false }; } }
+  function saveMeta() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(meta)); } catch (e) { /* brak zapisu */ } }
+  const tokenOk = () => !!gTok && Date.now() < gExp - 60000;
+  const gis = () => (window.google && window.google.accounts && window.google.accounts.oauth2) || null;
+  function loadGis() {
+    if (gis()) return Promise.resolve();
+    if (gisP) return gisP;
+    gisP = new Promise((res, rej) => {
+      const el = document.createElement('script'); el.src = 'https://accounts.google.com/gsi/client'; el.async = true;
+      el.onload = () => res();
+      el.onerror = () => { gisP = null; el.remove(); rej(new Error('Nie mogę połączyć się z Google. Sprawdź internet i dotknij jeszcze raz.')); };
+      document.head.appendChild(el);
+    });
+    return gisP;
+  }
+  const TOKEN_ERR = {
+    popup_closed: 'Okno logowania Google zostało zamknięte. Dotknij jeszcze raz.',
+    popup_failed_to_open: 'Przeglądarka zablokowała okno logowania Google. Zezwól tej stronie na wyskakujące okna i dotknij jeszcze raz.',
+    access_denied: 'Nie udzielono zgody na zapis na Dysku Google.',
+    timeout: 'Nie dostałem odpowiedzi od Google. Dotknij jeszcze raz.'
+  };
+  function askToken(o, res, rej) {
+    let timer = null;
+    gWait = (r) => {
+      clearTimeout(timer); gWait = null;
+      if (!r || r.error || !r.access_token) { rej(new Error(TOKEN_ERR[r && r.error] || 'Logowanie Google nie powiodło się. Dotknij jeszcze raz.')); return; }
+      if (o.hasGrantedAllScopes && !o.hasGrantedAllScopes(r, SY.SCOPE)) { rej(new Error('Bez zgody na pliki Dysku nie mogę zapisywać. Połącz jeszcze raz i zaznacz zgodę.')); return; }
+      gTok = r.access_token; gExp = Date.now() + (Number(r.expires_in) || 3600) * 1000; res();
+    };
+    try {
+      if (!gClient) gClient = o.initTokenClient({ client_id: GCID, scope: SY.SCOPE, callback: (r) => { if (gWait) gWait(r); }, error_callback: (e) => { if (gWait) gWait({ error: (e && e.type) || 'error' }); } });
+      timer = setTimeout(() => { if (gWait) gWait({ error: 'timeout' }); }, 120000);
+      gClient.requestAccessToken({ prompt: '' });
+    } catch (e) { gWait = null; clearTimeout(timer); rej(new Error('Logowanie Google nie powiodło się. Dotknij jeszcze raz.')); }
+  }
+  // okno logowania musi się otworzyć od razu po dotknięciu, więc gdy biblioteka Google jest już wczytana, wołam ją bez czekania
+  function requestToken() {
+    if (gWait) return Promise.reject(new Error('Logowanie Google już trwa. Dokończ je w otwartym oknie.'));
+    const o = gis();
+    if (o) return new Promise((res, rej) => askToken(o, res, rej));
+    return loadGis().then(() => new Promise((res, rej) => { const o2 = gis(); if (!o2) rej(new Error('Logowanie Google jest niedostępne.')); else askToken(o2, res, rej); }));
+  }
+  const driveClient = () => SY.drive({ fetch: (u, i) => fetch(u, i), token: () => gTok });
+  function scheduleSync(ms) {
+    clearTimeout(syncTimer); syncTimer = null;
+    if (meta.on && tokenOk()) syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, ms);
+    updateSyncUi();
+  }
+  function editing() {
+    const a = document.activeElement;
+    return !!(a && a.closest && a.closest('form') && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) || !!fileDraft || manualOpen || !!planEdit || trenerOpen;
+  }
+  async function syncNow() {
+    if (!S || !meta.on || !driveOn()) return;
+    if (syncing) { syncAgain = true; return; }
+    if (!tokenOk()) { updateSyncUi(); return; }
+    syncing = true; syncErr = null; updateSyncUi();
+    const start = saveCount, snap = JSON.parse(JSON.stringify(S));
+    let got = 0;
+    try {
+      const r = await SY.syncOnce(driveClient(), meta.base || null, snap, meta.fileId || null);
+      got = r.stats.fromRemote + r.stats.duplicates;
+      if (saveCount !== start) { S = SY.merge3(SY.snapshot(snap), S, r.state).state; syncAgain = true; } else S = r.state;
+      normalizeState(); saveLocal();
+      Object.assign(meta, { fileId: r.fileId, base: r.base, lastSync: Date.now(), dirty: saveCount !== start });
+      syncedRun = true;
+    } catch (e) {
+      const fresh = gExp - Date.now() > 3300000; // token sprzed kilku minut, a Dysk go odrzuca: to nie jest zwykłe wygaśnięcie
+      if (e && e.code === 'auth') { gTok = null; if (fresh) syncErr = 'Google odrzucił logowanie. Dotknij Synchronizuj; jeśli to nie pomoże, odłącz Dysk w Profilu i połącz go ponownie.'; }
+      else syncErr = (e && e.message) || 'Synchronizacja nie powiodła się.';
+    }
+    syncing = false; manualSync = false; saveMeta();
+    if (got && !editing()) render(); else updateSyncUi();
+    if (got) toast('Pobrano zmiany z Dysku Google');
+    if (syncAgain) { syncAgain = false; scheduleSync(1000); }
+  }
+  async function loadFromDrive() {
+    syncing = true; syncErr = null; updateSyncUi();
+    try {
+      const p = await SY.pull(driveClient(), meta.fileId || null);
+      meta = { on: true, fileId: p.loc.id || null };
+      if (p.remote) {
+        S = p.remote; normalizeState(); saveLocal();
+        Object.assign(meta, { base: SY.snapshot(S), lastSync: Date.now(), dirty: false });
+        tab = 'dzis'; toast('Dane wczytane z Dysku Google');
+      } else toast('Na Dysku Google nie ma jeszcze danych SKADRA. Wypełnij profil, a zapiszę go na Dysku.', 6000);
+      syncedRun = true;
+    } catch (e) { if (e && e.code === 'auth') gTok = null; syncErr = (e && e.message) || 'Wczytanie z Dysku nie powiodło się.'; }
+    syncing = false; saveMeta(); render();
+  }
+  function syncClick(connect) {
+    if (!driveOn() || loginBusy) return;
+    syncErr = null;
+    manualSync = true;
+    const go = () => { if (connect && !meta.on) { meta = { on: true }; saveMeta(); } if (S) syncNow(); else loadFromDrive(); };
+    if (tokenOk()) { go(); return; }
+    loginBusy = true; updateSyncUi();
+    requestToken().then(() => { loginBusy = false; go(); }, (e) => { loginBusy = false; manualSync = false; syncErr = e.message; updateSyncUi(); });
+  }
+  function driveOff() {
+    const t = gTok, o = gis();
+    meta = { on: false }; saveMeta(); gTok = null; syncErr = null; syncedRun = false; clearTimeout(syncTimer);
+    if (t && o && o.revoke) { try { o.revoke(t, () => {}); } catch (e) { /* zgoda zostanie, Google usunie ją po czasie */ } }
+    pendingConfirm = null; render(); toast('Dysk Google odłączony. Plik na Dysku zostaje.', 4000);
+  }
+  function when(ms) {
+    if (!ms) return '';
+    const d = new Date(ms), t = `${pad(d.getHours())}:${pad(d.getMinutes())}`, iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    return iso === today() ? `dziś o ${t}` : `${fmtDate(iso).slice(0, 5)} o ${t}`;
+  }
+  function syncStatus() {
+    if (loginBusy) return { text: 'Łączę z kontem Google. Dokończ logowanie w oknie Google.', busy: true };
+    if (syncing) return { text: 'Synchronizuję z Dyskiem Google…', busy: true };
+    if (syncErr) return { text: syncErr, warn: true, btn: true };
+    if (!tokenOk()) {
+      if (!syncedRun) return { text: 'Dysk Google: dotknij Synchronizuj, aby pobrać zmiany z innych urządzeń i zapisać nowe.', btn: true };
+      if (meta.dirty) return { text: 'Zmiany czekają na zapis na Dysku Google. Google prosi o ponowne dotknięcie mniej więcej co godzinę.', btn: true };
+    }
+    if (meta.dirty) return { text: 'Zapisuję zmiany na Dysku Google…' };
+    return { text: meta.lastSync ? `Zapisane na Dysku Google ${when(meta.lastSync)}.` : 'Dysk Google połączony.', ok: true };
+  }
+  function syncBox() {
+    if (!driveOn() || !meta.on || !S) return '<div data-sync-box hidden></div>';
+    const st = syncStatus();
+    if (!st.btn && !(st.busy && (manualSync || loginBusy))) return '<div data-sync-box hidden></div>';
+    return `<section class="card notice${st.warn ? ' warn' : ''}" data-sync-box><span>${esc(st.text)}</span>${st.btn ? ' <button class="btn small" data-act="sync">Synchronizuj</button>' : ''}</section>`;
+  }
+  function driveCard() {
+    if (!driveOn()) return '<div data-sync-card hidden></div>';
+    if (!meta.on) {
+      return `<section class="card" data-sync-card><h2>Zapis na Dysku Google</h2>
+        <p class="hint">Po połączeniu każda zmiana zapisuje się w pliku ${SY.FILE_NAME} na Twoim Dysku Google. Na drugim urządzeniu połącz ten sam Dysk, a dane z obu się połączą. Aplikacja widzi tylko pliki, które sama utworzy.</p>
+        ${syncErr ? `<p class="notice warn">${esc(syncErr)}</p>` : ''}
+        <div class="row"><button class="btn small" data-act="drive-connect" ${loginBusy ? 'disabled' : ''}>${loginBusy ? 'Łączę…' : 'Połącz z Dyskiem Google'}</button></div></section>`;
+    }
+    const st = syncStatus();
+    return `<section class="card" data-sync-card><h2>Zapis na Dysku Google</h2>
+      <p class="${st.warn ? 'notice warn' : 'hint'}">${esc(st.text)}</p>
+      <p class="hint">Plik: ${SY.FILE_NAME}. Po otwarciu aplikacji i mniej więcej co godzinę Google prosi o dotknięcie „Synchronizuj”; w tym czasie każda zmiana zapisuje się sama.</p>
+      <div class="row"><button class="btn small" data-act="sync" ${st.busy ? 'disabled' : ''}>Synchronizuj teraz</button> <button class="btn ghost small" data-act="drive-off">Odłącz</button></div></section>`;
+  }
+  function viewStart() {
+    const busyNow = syncing || loginBusy, linked = meta.on && syncedRun;
+    return `<section class="card" data-sync-start><h2>Masz już dane SKADRA?</h2>
+      <p class="hint">Wczytaj je z Dysku Google albo z pliku kopii. Jeśli zaczynasz, wypełnij profil poniżej.</p>
+      ${syncErr ? `<p class="notice warn">${esc(syncErr)}</p>` : ''}${linked ? '<p class="notice">Dysk Google połączony. Po zapisaniu profilu dane zapiszą się na Dysku.</p>' : ''}
+      <div class="row">${driveOn() && !linked ? `<button class="btn small" data-act="drive-load" ${busyNow ? 'disabled' : ''}>${busyNow ? 'Wczytuję…' : 'Wczytaj z Dysku Google'}</button> ` : ''}<label class="btn ghost small" style="display:inline-block">Wczytaj kopię z pliku<input type="file" accept=".json,application/json" data-act="import" hidden></label></div></section>`;
+  }
+  function updateSyncUi() {
+    document.querySelectorAll('[data-sync-box]').forEach((el) => { el.outerHTML = syncBox(); });
+    document.querySelectorAll('[data-sync-card]').forEach((el) => { el.outerHTML = driveCard(); });
+    document.querySelectorAll('[data-sync-start]').forEach((el) => { el.outerHTML = viewStart(); });
   }
 
   // ---------- silnik: uczenie jako odtworzenie historii ----------
@@ -2562,7 +3052,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
   function viewRecent() {
     const list = S.sessions.slice().sort(byDate).reverse().slice(0, 8);
     if (!list.length) return '';
-    return `<section class="card"><details><summary class="h2">Ostatnie treningi (${list.length})</summary><div class="tablewrap"><table><thead><tr><th>Data</th><th>Rodzaj</th><th>Min</th><th>Km</th><th>RPE</th><th></th></tr></thead><tbody>
+    return `<section class="card"><details data-keep="recent"><summary class="h2">Ostatnie treningi (${list.length})</summary><div class="tablewrap"><table><thead><tr><th>Data</th><th>Rodzaj</th><th>Min</th><th>Km</th><th>RPE</th><th></th></tr></thead><tbody>
       ${list.map((s) => `<tr><td>${fmtDate(s.date)}</td><td>${esc(TYPE[s.type] || s.type)}</td><td>${s.minutes || ''}</td><td>${s.km != null ? dec(s.km) : ''}</td><td>${s.rpe != null ? String(s.rpe).replace('.', ',') + (s.rpeEstimated ? '*' : '') : ''}</td>
         <td>${s.analysis ? `<button class="btn small" data-act="open-analysis" data-id="${s.id}">Analiza</button> ` : ''}${pendingConfirm === 'del-' + s.id ? `<button class="btn danger small" data-act="del-session" data-id="${s.id}">Usuń na pewno</button>` : `<button class="btn ghost small" data-act="ask" data-what="del-${s.id}">Usuń</button>`}</td></tr>`).join('')}
       </tbody></table></div></details></section>`;
@@ -2573,7 +3063,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     const pre = ctx.morning ? viewVerdict() : viewMorning();
     const plN = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many);
     const note = importNote ? `<section class="card notice"><b>Import ze Stravy:</b> ${importNote.added} ${plN(importNote.added, 'bieg', 'biegi', 'biegów')} z ostatnich 90 dni${importNote.dup ? `, pominięte jako już zapisane: ${importNote.dup}` : ''}. ${importNote.est ? `RPE w ${importNote.est} ${plN(importNote.est, 'treningu', 'treningach', 'treningach')} jest szacowane z rodzaju treningu (Strava go nie zapisała); popraw je w „Szczegóły” treningu, jeśli pamiętasz.` : 'RPE pochodzi ze Stravy.'} Rodzaj treningu rozpoznałem z danych; sprawdź go. <button class="btn ghost small" data-act="import-note-close">OK</button></section>` : '';
-    return note + (doneToday ? cardPost(last) + pre : pre + cardPost(last)) + cardWeek() + viewProposals() + viewRecent();
+    return syncBox() + note + (doneToday ? cardPost(last) + pre : pre + cardPost(last)) + cardWeek() + viewProposals() + viewRecent();
   }
 
   const PHASE_PL = { baza: 'baza (faza I)', budowa: 'jakość wczesna (faza II)', rozwoj: 'jakość przejściowa (faza III)', specyficzna: 'jakość końcowa (faza IV)', taper: 'taper' };
@@ -2635,7 +3125,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     }
     const past = Object.keys(S.weekPlans).filter((k) => U.dayNum(k) < U.dayNum(w.mon)).sort().reverse().slice(0, 8);
     if (past.length) {
-      html += `<section class="card"><details><summary class="h2">Minione tygodnie (${past.length})</summary>
+      html += `<section class="card"><details data-keep="past"><summary class="h2">Minione tygodnie (${past.length})</summary>
         ${past.map((k) => { const pw = S.weekPlans[k]; if (!pw.sessions) return ''; const done = sumKm(k, U.addDays(k, 6)); return `<details class="wk"><summary>${ddmm(k)}–${ddmm(U.addDays(k, 6))} · plan ok. ${dec(pw.weekKm || 0)} km · zrobione ${dec(done)} km</summary>${weekTable(Object.assign({ mon: k }, pw), false)}</details>`; }).join('')}</details></section>`;
     }
     html += `<section class="card"><h2>Twoje tempa i strefy</h2>
@@ -2744,10 +3234,12 @@ table.plan tr.editor td { background: var(--brand-soft); }
       </div><div class="row"><button class="btn small" type="submit">Zapisz strefy</button></div></form></section>
       ${viewInstall()}
       <section class="card"><h2>Import ze Stravy</h2><p class="hint">Działa na darmowym i płatnym koncie. Na stronie Strava.com: Ustawienia, zakładka Moje konto, „Pobierz swoje konto” i prośba o archiwum. Link do pliku ZIP przychodzi e-mailem (nazwy w polskiej wersji Stravy mogą się nieco różnić). Potem przeciągnij ten ZIP na ekran Dziś albo wybierz go przyciskiem „Wczytaj plik z zegarka”. Wczytuję biegi z ostatnich 90 dni.</p></section>
-      <section class="card"><h2>Twoje dane</h2><p class="hint">Dane są tylko w tej przeglądarce i na tym urządzeniu. Po każdym tygodniu pobierz kopię i zapisz ją na Google Drive. Przenosiny na inne urządzenie albo do zainstalowanej aplikacji: pobierz kopię tutaj i wczytaj ją tam.</p>
+      ${driveCard()}
+      <section class="card"><h2>Twoje dane</h2><p class="hint">${meta.on && driveOn() ? 'Dane są w tej przeglądarce i w pliku na Twoim Dysku Google.' : 'Dane są tylko w tej przeglądarce i na tym urządzeniu.'} Kopia w pliku to zapas albo sposób na przeniesienie danych bez Dysku: pobierz ją tutaj i wczytaj na ekranie startowym drugiego urządzenia.</p>
         <div class="row"><button class="btn small" data-act="export">Pobierz kopię danych</button>
         <label class="btn ghost small" style="display:inline-block">Wczytaj kopię<input type="file" accept=".json,application/json" data-act="import" hidden></label>
         ${pendingConfirm === 'reset' ? '<button class="btn danger small" data-act="reset">Usuń wszystko na pewno</button>' : '<button class="btn ghost small" data-act="ask" data-what="reset">Usuń wszystkie dane</button>'}</div>
+        ${pendingConfirm === 'reset' ? `<p class="notice warn">Usuwam dane z tego urządzenia.${meta.on ? ' Dysk Google zostanie odłączony, a plik na Dysku zostaje: usuniesz go na Dysku albo wczytasz z powrotem.' : ''}</p>` : ''}
         ${pendingConfirm === 'import' && importData ? '<p class="notice warn">Wczytana kopia zastąpi obecne dane. <button class="btn danger small" data-act="import-confirm">Zastąp</button> <button class="btn ghost small" data-act="cancel">Anuluj</button></p>' : ''}
       </section>`;
   }
@@ -2991,12 +3483,17 @@ table.plan tr.editor td { background: var(--brand-soft); }
   function render() {
     document.getElementById('hdr').innerHTML = header();
     const main = document.getElementById('app');
-    if (!S) { main.innerHTML = viewOnboarding(); return; }
+    // rozwinięte listy zostają rozwinięte po odświeżeniu (np. „Usuń” w ostatnich treningach, zmiany z Dysku)
+    const keepOpen = Array.from(main.querySelectorAll('details[data-keep][open]')).map((d) => d.getAttribute('data-keep'));
+    // skrypt Google tylko u osób, które połączyły Dysk; pierwsze połączenie wczytuje go po dotknięciu przycisku
+    if (driveOn() && meta.on) loadGis().catch(() => { /* wczytam przy dotknięciu */ });
+    if (!S) { main.innerHTML = viewStart() + viewOnboarding(); return; }
     compute();
     const warn = storageOk ? '' : '<section class="card notice warn">Ta przeglądarka nie zapisuje danych. Pobierz kopię danych po każdym treningu (zakładka Profil).</section>';
     const sa = viewAnalysisId && S.sessions.find((x) => x.id === viewAnalysisId);
     if (viewAnalysisId && !sa) viewAnalysisId = null;
     main.innerHTML = warn + (sa ? viewAnalysis(sa) : ({ dzis: viewDzis, plan: viewPlan, postep: viewPostep, profil: viewProfil }[tab])()) + (trenerOpen ? viewTrener() : '');
+    keepOpen.forEach((k) => { const d = main.querySelector(`details[data-keep="${k}"]`); if (d) d.open = true; });
   }
   function toast(msg, ms) {
     document.querySelectorAll('.toast').forEach((x) => x.remove());
@@ -3110,6 +3607,9 @@ table.plan tr.editor td { background: var(--brand-soft); }
     if (act === 'close-analysis') { viewAnalysisId = null; render(); return; }
     if (act === 'install' && installEvt) { const ev = installEvt; ev.prompt(); ev.userChoice.finally(() => { installEvt = null; render(); }); return; }
     if (act === 'import-note-close') { importNote = null; render(); return; }
+    if (act === 'sync') { syncClick(false); return; }
+    if (act === 'drive-connect' || act === 'drive-load') { syncClick(true); return; }
+    if (act === 'drive-off') { driveOff(); return; }
     if (act === 'skip-file') { fileDraft = fileQueue.length ? fileQueue.shift() : null; render(); return; }
     if (act === 'redo-morning') { S.mornings = S.mornings.filter((x) => x.date !== today()); save(); render(); return; }
     if (act === 'copy-ai') { trenerOpen = true; trenerTopic = 'pre'; render(); return; }
@@ -3141,7 +3641,11 @@ table.plan tr.editor td { background: var(--brand-soft); }
       toast(w.warnings && w.warnings.length ? 'Zmiana zapisana. Sprawdź ostrzeżenie w planie.' : 'Zmiana zapisana', 4000); return;
     }
     if (act === 'export') { download(`skadra-dane-${today()}.json`, JSON.stringify(S, null, 1)); return; }
-    if (act === 'reset') { try { localStorage.removeItem(KEY); } catch (e) { /* brak zapisu */ } S = null; pendingConfirm = null; tab = 'dzis'; render(); return; }
+    if (act === 'reset') {
+      try { localStorage.removeItem(KEY); } catch (e) { /* brak zapisu */ }
+      meta = { on: false }; saveMeta(); gTok = null; syncErr = null; syncedRun = false; clearTimeout(syncTimer);
+      S = null; pendingConfirm = null; tab = 'dzis'; render(); return;
+    }
     if (act === 'import-confirm') { S = importData; importData = null; pendingConfirm = null; save(); render(); toast('Dane wczytane'); return; }
   }
   function onChange(ev) {
@@ -3155,7 +3659,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
           const d = JSON.parse(r.result);
           if (!d || !d.profile || !Array.isArray(d.sessions)) throw new Error('format');
           d.weekPlans = d.weekPlans || {}; d.accepted = d.accepted || []; d.decided = d.decided || {}; d.races = d.races || []; d.predictions = d.predictions || []; d.mornings = d.mornings || [];
-          if (!S) { S = d; save(); render(); toast('Dane wczytane'); return; }
+          if (!S) { S = d; tab = 'dzis'; save(); render(); toast('Dane wczytane'); return; }
           importData = d; pendingConfirm = 'import'; render();
         } catch (e) { toast('To nie jest plik z danymi SKADRA'); }
       };
@@ -3173,8 +3677,8 @@ table.plan tr.editor td { background: var(--brand-soft); }
   }
 
   function init() {
-    S = load();
-    if (S) { S.weekPlans = S.weekPlans || {}; S.accepted = S.accepted || []; S.decided = S.decided || {}; S.predictions = S.predictions || []; }
+    S = load(); normalizeState(); meta = loadMeta();
+    if (!driveOn()) meta.on = false;
     document.addEventListener('submit', onSubmit);
     document.addEventListener('click', onClick);
     document.addEventListener('input', onChange);
@@ -3184,10 +3688,11 @@ table.plan tr.editor td { background: var(--brand-soft); }
     document.addEventListener('drop', (ev) => { if (!S || !ev.dataTransfer || !ev.dataTransfer.files.length) return; ev.preventDefault(); const z = document.querySelector('[data-drop]'); if (z) z.classList.remove('over'); handleWatchFiles(Array.from(ev.dataTransfer.files)); });
     document.addEventListener('pointermove', onChartPointer);
     document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && trenerOpen) { trenerOpen = false; render(); } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && meta.on && meta.dirty && tokenOk() && !syncing) { clearTimeout(syncTimer); syncNow(); } });
     try { storeWeeklyPrediction(); } catch (e) { /* prognoza opcjonalna */ }
     render();
   }
-  window.SkadraApp = { init, _state: () => S, _ai: (q) => { compute(); return aiContext(q); } };
+  window.SkadraApp = { init, _state: () => S, _ai: (q) => { compute(); return aiContext(q); }, _sync: () => ({ meta, syncing, syncErr, tokenOk: tokenOk(), syncedRun }), _expire: () => { gExp = Date.now() + 30000; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
