@@ -116,15 +116,40 @@ details.wk > summary { color: var(--ink); font-size: 14px; font-weight: 600; }
 table.plan tr.past td { color: var(--muted); }
 table.plan tr.editor td { background: var(--brand-soft); }
 .done { font-size: 13px; color: var(--ok); font-weight: 600; }
+/* opis treningu krokami (układ jak w Zepp) */
+.days { display: grid; gap: 10px; }
+.day { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.day.past { opacity: 0.6; }
+.day.off { padding: 8px 12px; }
+.dh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dt { font-weight: 700; margin-top: 2px; }
+.dt.rest { font-weight: 600; color: var(--muted); }
+.dm { font-weight: 400; color: var(--muted); font-size: 14px; }
+.wo { display: grid; gap: 6px; margin-top: 8px; }
+.step { border-left: 4px solid var(--brand); padding: 5px 10px; background: var(--card); border-radius: 6px; }
+.session .step, .day .step { background: var(--bg); }
+.session .step { background: var(--card); }
+.step .sn { font-weight: 600; }
+.step .sd { font-variant-numeric: tabular-nums; }
+.step .st { color: var(--muted); font-size: 14px; }
+.step.warm { border-left-color: var(--orange); }
+.step.work { border-left-color: var(--bad); }
+.step.rec { border-left-color: #8b5cf6; }
+.step.cool { border-left-color: #2b8fd6; }
+.loop { border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: grid; gap: 6px; }
+.loop .ln { color: var(--muted); font-size: 14px; }
+.wn { margin: 2px 0 0; }
+.editor { margin-top: 8px; padding: 8px; background: var(--brand-soft); border-radius: 8px; }
+.editor select { width: 100%; }
 
 </style>
 </head>
 <body>
 <header id="hdr"></header>
 <main id="app" aria-live="polite"></main>
-<footer>SKADRA 0.5. Dane zostają w tej przeglądarce albo w Twoim pliku na Dysku Google, jeśli go połączysz. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty.</footer>
+<footer>SKADRA 0.6. Dane zostają w tej przeglądarce albo w Twoim pliku na Dysku Google, jeśli go połączysz. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty.</footer>
 <script>
-/* Silnik SKADRA v1.3 (30.11.2026)
+/* Silnik SKADRA v1.4 (30.11.2026)
  * Jawne reguły treningowe dla biegacza. Bez uczenia maszynowego: moduł Uczenie to średnia ważona
  * profilu z badań i Twoich obserwacji, a każda zmiana wymaga akceptacji.
  * Każda reguła ma poziom dowodu w rejestrze RULES:
@@ -235,7 +260,8 @@ table.plan tr.editor td { background: var(--brand-soft); }
     { id: 'U12', mod: 'Uczenie', text: 'Każda nauczona zmiana to propozycja do akceptacji; reguły bezpieczeństwa (STOP, long run +10%, taper, limity akcentów) są zablokowane', level: 'P', src: 'decyzja projektu SKADRA' },
     { id: 'U13', mod: 'Uczenie', text: 'Korekta prognoz: współczynnik wynik ÷ prognoza po każdym starcie (waga profilu: 2 starty)', level: 'Z', src: 'założenie' },
     { id: 'U14', mod: 'Uczenie', text: 'Efektywność biegu łatwego (prędkość ÷ tętno): spadek o ponad 5% względem poprzednich 28 dni to sygnał zmęczenia', level: 'Z', src: 'marker z lqai-recovery; próg założony' },
-    { id: 'U15', mod: 'Uczenie', text: 'sRPE zostaje główną miarą obciążenia, TRIMP uzupełnia', level: 'B', src: 'u amatorów sRPE rozróżniało sesje lepiej niż TRIMP (Sports Med Open 2025)' }
+    { id: 'U15', mod: 'Uczenie', text: 'sRPE zostaje główną miarą obciążenia, TRIMP uzupełnia', level: 'B', src: 'u amatorów sRPE rozróżniało sesje lepiej niż TRIMP (Sports Med Open 2025)' },
+    { id: 'U16', mod: 'Uczenie', text: 'Silny wiatr (od ok. 15 km/h), śnieg, lód, błoto albo piasek i parność: sesja nie uczy temp ani EF, liczy się do obciążenia; deszcz tylko zapisany', level: 'B', src: 'Pugh 1971 i badanie w tunelu aerodynamicznym (wiatr, istotny od ok. 4 m/s); Lejeune 1998 (piasek 1,6 × energii; śnieg i błoto przez analogię); WBGT, Boston Marathon 2019 (parność); Knechtle 2021 (opady, wielkość efektu nieznana)' }
   ];
 
   // ======================================================================
@@ -737,7 +763,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     overloadUpStep: 0.01, overloadDownMargin: 0.05, calmBand: 0.10,
     wristConfirmBpm: 3, wristConfirmDays: 60,
     efDropAlert: 0.05, heatC: 25,
-    excludeFlags: ['upał', 'teren', 'choroba', 'gps'],
+    excludeFlags: ['upał', 'teren', 'choroba', 'gps', 'wiatr', 'nawierzchnia', 'parno'], // deszcz tylko zapisany (U16)
     minChange: { hrmax: 2, overloadRatio: 0.02, sleepNormH: 0.25, rpeOffset: 0.5, recoveryDays: 0.5, bias: 0.01 },
     minEvidence: { overloadRatio: 1, sleepNormH: 14, rpeOffset: 5, recoveryDays: 3, bias: 1 },
     locked: ['load.longRunJump', 'readiness.painStopMin', 'plan.taperWeeks', 'plan.taperVolume', 'plan.intervalMaxKm', 'plan.intervalMaxShare', 'plan.thresholdMaxShare']
@@ -795,7 +821,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
       st.pending = st.pending.filter((p) => dayNum(p.date) >= dayNum(s.date));
       if (LEARN.priorRecoveryDays[s.type] != null && !excluded) st.pending.push({ type: s.type, date: s.date });
     }
-    if (excluded) notes.push('sesja nie uczy fizjologii (upał, teren, choroba albo GPS); liczy się tylko do obciążenia');
+    if (excluded) notes.push('sesja nie uczy fizjologii (upał, parno, wiatr, śnieg albo błoto, teren, choroba albo GPS); liczy się tylko do obciążenia');
     return notes;
   }
   // m: {date, readiness ('WYSOKA'|...), sleepH, fatigue}
@@ -921,7 +947,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     prediction: { riegel, tandaMarathon, heatPenalty, predict, predictionAccuracy },
     todayReport,
     learning: { LEARN, priorProfile, createLearner, observeSession, observeMorning, observeWeek, observeRace, learn, proposals, accept, personalConfig },
-    version: '1.3.0'
+    version: '1.4.0'
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SkadraEngine = api;
@@ -1946,6 +1972,13 @@ table.plan tr.editor td { background: var(--brand-soft); }
     long10: 'Reguła L7 (badanie kohortowe): bieg dłuższy o ponad 10% od najdłuższego z 30 dni zwiększa ryzyko urazu',
     hooper: 'Hooper i Mackinnon 1995: jakość snu, zmęczenie, stres i bolesność jako codzienne wskaźniki samopoczucia'
   };
+  // warunki, które zmieniają tempo przy tym samym wysiłku: trening nie świadczy o formie (silnik: U16)
+  const COND = {
+    wiatr: { txt: 'silny wiatr', src: 'Pugh 1971: zużycie tlenu rośnie z kwadratem prędkości wiatru; badanie w tunelu aerodynamicznym: efekt istotny od ok. 4 m/s (14 km/h)', level: 'B' },
+    nawierzchnia: { txt: 'śnieg, lód, błoto albo piasek', src: 'Lejeune i wsp. 1998: bieg po piasku kosztuje 1,6 raza więcej energii; śnieg i błoto przez analogię (praktyka)', level: 'B' },
+    parno: { txt: 'parność', src: 'Boston Marathon 1897-2018: wyniki gorsze wraz ze wzrostem WBGT (temperatura i wilgotność)', level: 'B' }
+  };
+  const condOf = (s) => Object.keys(COND).filter((k) => (s.flags || []).includes(k));
   const isNum = (v) => typeof v === 'number' && isFinite(v);
   const pl = (x, d = 0) => (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toString().replace('.', ',');
   const pace = (s) => { if (!isNum(s) || s <= 0) return '–'; const t = Math.round(s); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
@@ -2016,7 +2049,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
       const f = fasterThanEasy(a);
       if (f && f.share > CFG.easyTooFastShare) t.push(tip('post.easy', 2, 'fix', `Za szybko jak na bieg łatwy: ${Math.round(f.share * 100)}% czasu szybciej niż tempo E (według ${f.by}). Następnym razem zwolnij.`, 'Korzyść z biegu łatwego nie rośnie, gdy biegniesz szybciej, a zmęczenie tak.', SRC.daniels, 'P'));
       else if (f) t.push(tip('post.easy', 3, 'good', `Intensywność zgodna z celem: ${Math.round((1 - f.share) * 100)}% czasu w tempie E albo wolniej.`, 'Tak buduje się baza tlenowa bez zbędnego zmęczenia.', SRC.daniels, 'P'));
-      if (isNum(a.decoupling) && a.hr && !s.hrIgnored && !a.efNote) {
+      if (isNum(a.decoupling) && a.hr && !s.hrIgnored && !a.efNote && !condOf(s).length) {
         if (a.decoupling >= CFG.driftHigh) t.push(tip('post.drift', 2, 'fix', `Duży dryf tętna (${pl(a.decoupling, 1)}%): za mocno jak na bieg tlenowy albo za mało bazy. Kolejny długi bieg zacznij wolniej.`, 'Gdy tętno rośnie przy tym samym tempie, wysiłek przestaje być tlenowy.', SRC.friel, 'P'));
         else if (a.decoupling >= CFG.driftGood) t.push(tip('post.drift', 2, 'fix', `Umiarkowany dryf tętna (${pl(a.decoupling, 1)}%): zmęczenie, ciepło albo za mało bazy. Pilnuj picia i tempa w drugiej połowie.`, 'Dryf 5–10% to sygnał ograniczonej wytrzymałości przy tej intensywności.', SRC.friel, 'P'));
         else if (s.minutes >= 60) t.push(tip('post.drift', 3, 'good', `Dryf tętna ${pl(a.decoupling, 1)}%: dobra wytrzymałość tlenowa przy tym tempie.`, 'Poniżej 5% tętno trzyma się tempa przez cały bieg.', SRC.friel, 'P'));
@@ -2037,6 +2070,8 @@ table.plan tr.editor td { background: var(--brand-soft); }
     }
     const exp = CFG.expectedRpe[type];
     if (exp != null && s.rpe != null && s.rpe - exp >= CFG.rpeOverExpected) t.push(tip('post.rpe', 2, 'fix', `Trening był trudniejszy niż zakłada plan (RPE ${pl(s.rpe, 1)} wobec ok. ${pl(exp, 1)}). Jeśli powtórzy się 3 razy, tempa są za szybkie albo regeneracja za krótka.`, 'Aplikacja uczy się Twojego RPE i po serii zaproponuje zmianę.', 'Uczenie U6 (założenie do kalibracji)', 'Z'));
+    const cond = condOf(s);
+    if (cond.length) t.push(tip('post.cond', 2, 'info', `Trudne warunki (${cond.map((k) => COND[k].txt).join(', ')}): tempo z tego biegu nie świadczy o formie. Oceniaj go po RPE${s.hrIgnored ? '' : ' i tętnie'}; nie liczę go do nauki temp.`, 'Przy tym samym wysiłku biegniesz w takich warunkach wolniej, więc porównanie tempa z innymi treningami byłoby mylące.', cond.map((k) => COND[k].src).join('; '), cond.every((k) => COND[k].level === 'B') ? 'B' : 'P'));
     if (a && (s.flags || []).includes('teren') && a.gapPace) t.push(tip('post.terrain', 3, 'info', `Teren: oceniaj ten bieg po tempie wyrównanym ${pace(a.gapPace)}/km, nie po zwykłym ${pace(a.pace)}/km.`, 'Podbiegi spowalniają tempo przy tym samym wysiłku.', 'Minetti 2002; zegarek (Equivalent Speed)', 'B'));
     if (a && a.flags && a.flags.some((f) => f.level === 'warn' && /[Tt]ętno/.test(f.text)) && !s.hrIgnored) t.push(tip('post.hrdata', 2, 'warn', 'Tętno z tego treningu wygląda na błędne. Sprawdź dopasowanie zegarka albo oznacz czujnik jako niesprawny w profilu.', 'Błędne tętno zafałszuje strefy i naukę aplikacji.', 'Kontrola jakości danych', 'P'));
     const hard = HARD.includes(type) || type === 'dlugi' || (s.minutes || 0) >= 75;
@@ -2068,7 +2103,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
       else t.push(tip('week.dist', 3, 'good', `Dobry rozkład: ${s28.length - hardN - greyN} z ${s28.length} treningów w 4 tygodnie było łatwych.`, 'Taki rozkład intensywności stosują biegacze wytrzymałościowi.', SRC.seiler, 'B'));
     }
     if (!inp.hrBroken) {
-      const ef = (inp.sessions || []).filter((s) => (s.type === 'latwy' || s.type === 'dlugi') && !s.hrIgnored && s.analysis && isNum(s.analysis.ef) && !s.analysis.efNote && inDays(s.date, 56))
+      const ef = (inp.sessions || []).filter((s) => (s.type === 'latwy' || s.type === 'dlugi') && !s.hrIgnored && !condOf(s).length && s.analysis && isNum(s.analysis.ef) && !s.analysis.efNote && inDays(s.date, 56))
         .sort((x, y) => dayNum(x.date) - dayNum(y.date)).map((s) => s.analysis.ef);
       if (ef.length >= 6) {
         const r = ef.slice(-3), b = ef.slice(0, -3), m = (a) => a.reduce((x, y) => x + y, 0) / a.length, ch = (m(r) / m(b) - 1) * 100;
@@ -2080,7 +2115,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     return top(t);
   }
 
-  return { pre, post, week, fasterThanEasy, CFG, SRC };
+  return { pre, post, week, fasterThanEasy, CFG, SRC, COND };
 });
 
 </script>
@@ -2425,6 +2460,12 @@ table.plan tr.editor td { background: var(--brand-soft); }
   const COLOR = { zielony: 'var(--ok)', 'żółty': 'var(--warn)', 'pomarańczowy': 'var(--orange)', czerwony: 'var(--bad)' };
   const ACTION_COLOR = { KEEP: 'zielony', SOFTEN: 'żółty', SWAP: 'pomarańczowy', DELOAD: 'pomarańczowy', REST: 'czerwony', STOP: 'czerwony' };
   const RED_FLAGS = ['gorączka', 'ból w klatce piersiowej', 'duszność', 'kołatanie serca', 'osłabienie z bólem mięśni'];
+  // warunki po treningu: pierwsze cztery wpływają na tempo przy tym samym wysiłku (silnik U16)
+  const CONDITIONS = [['deszcz', 'deszcz'], ['wiatr', 'silny wiatr (od ok. 15 km/h)'], ['nawierzchnia', 'śnieg, lód, błoto albo piasek'], ['parno', 'parno, duszno']];
+  const OTHER_FLAGS = [['teren', 'teren, podbiegi'], ['choroba', 'byłem chory'], ['gps', 'GPS albo tętno pokazywały bzdury']];
+  const FLAG_PL = Object.fromEntries(CONDITIONS.concat(OTHER_FLAGS));
+  const flagsHtml = (flags) => `<h3>Pogoda i nawierzchnia</h3><div class="checks">${CONDITIONS.map(([k, n]) => `<label><input type="checkbox" name="flags" value="${k}" ${flags.includes(k) ? 'checked' : ''}>${n}</label>`).join('')}</div>
+      <h3>Inne</h3><div class="checks">${OTHER_FLAGS.map(([k, n]) => `<label><input type="checkbox" name="flags" value="${k}" ${flags.includes(k) ? 'checked' : ''}>${n}</label>`).join('')}`;
   const CONTEXT = [['alkohol', 'alkohol wczoraj'], ['infekcja', 'początek infekcji'], ['podróż', 'podróż, zmiana strefy czasowej']];
   let S = null, storageOk = true, tab = 'dzis', ctx = {}, pendingConfirm = null, importData = null;
   let fileQueue = [], fileDraft = null, viewAnalysisId = null, manualOpen = false, trenerOpen = false, trenerTopic = null, planEdit = null, importNote = null, busy = false, installEvt = null;
@@ -2804,6 +2845,77 @@ table.plan tr.editor td { background: var(--brand-soft); }
     }
   }
 
+  // ---------- opis treningu krokami, układ jak w Zepp: Rozgrzewka, pętle Trening/Przywróć, Zrelaksowany ----------
+  // Podział na powtórzenia (Daniels): próg odcinkami ok. 7 min z 1 min truchtu na każde 5 min; interwały ok. 4 min
+  // (3-5 min) z przerwą tak długą jak odcinek; rytmy po 400 m z przerwą 2,5 raza dłuższą. Widełki tempa ±10 s (założenie).
+  const STEP_BAND = 10, T_REP = 420, I_REP = 240, R_REP_M = 400;
+  const r15 = (sec) => Math.max(15, Math.round(sec / 15) * 15);
+  const mmss = (sec) => { const x = Math.max(0, Math.round(sec)); return `${Math.floor(x / 60)}:${pad(x % 60)}`; };
+  const rMin = (sec) => Math.max(60, Math.round(sec / 60) * 60); // biegi ciągłe w pełnych minutach
+  const toRange = (v) => { if (v == null || v === '') return null; if (Array.isArray(v)) return v.map(Number); if (typeof v === 'string' && /^\d+\s*-\s*\d+$/.test(v)) return v.split('-').map(Number); const x = Number(v); return Number.isFinite(x) ? [x, x] : null; };
+  const mid = (r) => (r ? (r[0] + r[1]) / 2 : null);
+  function hrRange(z1, z2) {
+    if (S.profile.hrBroken || !ctx.zones) return null;
+    const a = ctx.zones.zones.find((z) => z.zone === z1), b = ctx.zones.zones.find((z) => z.zone === z2);
+    if (!a || !b || b.hi == null) return null;
+    return a.lo != null ? `tętno ${a.lo}–${b.hi}` : `tętno do ${b.hi}`;
+  }
+  function workout(s, mainMinutes) {
+    if (!s || s.type === 'wolne') return { title: 'Dzień wolny', meta: '', steps: [], notes: ['Odpoczynek albo spacer.'] };
+    const P = ctx.fit && ctx.fit.paces, f = (x) => U.fmtPace(x);
+    const band = (p) => (P ? `tempo ${f(p - STEP_BAND)}–${f(p + STEP_BAND)}/km` : null);
+    const eTxt = P ? `tempo ${f(P.E[0])}–${f(P.E[1])}/km` : 'tempo swobodnej rozmowy';
+    const easyT = [eTxt, hrRange('Z2', 'Z2')].filter(Boolean).join(', '), warmT = hrRange('Z1', 'Z2') || eTxt;
+    const eSec = P ? (P.E[0] + P.E[1]) / 2 : 390, st = [], notes = [];
+    const warm = (min) => st.push({ k: 'warm', name: 'Rozgrzewka', dur: min * 60, t: warmT });
+    const cool = (min) => st.push({ k: 'cool', name: 'Zrelaksowany', dur: min * 60, t: warmT });
+    const strides = (n) => st.push({ loop: n, items: [{ k: 'work', name: 'Przebieżka', dur: 20, t: 'szybko, ale swobodnie' }, { k: 'rec', name: 'Przywróć', dur: 60, t: 'marsz albo trucht' }] });
+    const mainSec = (pace) => (mainMinutes ? mid(toRange(mainMinutes)) * 60 : (s.mainKm || 0) * pace);
+    const reps = (total, repLen, restOf, pace, restTxt) => {
+      const n = Math.max(1, Math.round(total / repLen)), rep = r15(total / n);
+      if (n === 1) { st.push({ k: 'work', name: 'Trening', dur: rep, t: band(pace) }); return; }
+      st.push({ loop: n, items: [{ k: 'work', name: 'Trening', dur: rep, t: band(pace) }, { k: 'rec', name: 'Przywróć', dur: r15(restOf(rep)), t: restTxt }] });
+    };
+    const kmR = toRange(s.km), minR = toRange(s.minutes);
+    let title = TYPE[s.type] || s.type;
+    switch (s.type) {
+      case 'latwy':
+        if (kmR) st.push({ k: 'easy', name: 'Bieg', dur: rMin(mid(kmR) * eSec), durTxt: kmR[0] !== kmR[1] ? `${mmss(rMin(kmR[0] * eSec))}–${mmss(rMin(kmR[1] * eSec))}` : null, t: easyT });
+        else if (minR) st.push({ k: 'easy', name: 'Bieg', dur: mid(minR) * 60, durTxt: minR[0] !== minR[1] ? `${minR[0]}–${minR[1]} min` : null, t: easyT });
+        if (s.strides) { strides(6); notes.push('Przebieżki na końcu biegu: pełny odpoczynek między nimi.'); }
+        notes.push('RPE 3–4: swobodna rozmowa możliwa.'); break;
+      case 'dlugi':
+        if (s.mKm && P) { st.push({ k: 'easy', name: 'Bieg', dur: rMin(Math.max(0, (s.km - s.mKm)) * eSec), t: easyT }); st.push({ k: 'work', name: 'Tempo maratońskie', dur: r15(s.mKm * P.M), t: `${dec(s.mKm)} km, ${band(P.M)}` }); }
+        else st.push({ k: 'easy', name: 'Bieg', dur: rMin((mid(kmR) || 0) * eSec), t: easyT });
+        notes.push('RPE 3–4: cały czas możliwa rozmowa.'); break;
+      case 'prog': { const T = P ? P.T : eSec * 0.85; warm(15); strides(4); reps(mainSec(T), T_REP, (r) => r / 5, T, 'trucht'); cool(10); notes.push('RPE 7: komfortowo ciężko, mówisz krótkimi zdaniami.'); break; }
+      case 'interwaly': { const I = P ? P.I : eSec * 0.8; warm(15); strides(4); reps(mainSec(I), I_REP, (r) => r, I, 'trucht'); cool(10); notes.push('RPE 8–9. Odcinki równo, pierwszy najspokojniejszy.'); break; }
+      case 'rytmy': {
+        const R = P && P.R ? P.R : eSec * 0.75, n = Math.max(4, Math.round(((s.mainKm || 0) * 1000) / R_REP_M)), rep = (R_REP_M / 1000) * R;
+        warm(15);
+        st.push({ loop: n, items: [{ k: 'work', name: 'Trening', dur: r15(rep), t: `${R_REP_M} m, ${band(R) || 'szybko, ale swobodnie'}` }, { k: 'rec', name: 'Przywróć', dur: r15(rep * 2.5), t: 'marsz albo trucht' }] });
+        cool(10); notes.push('RPE 6–7: szybko, ale swobodnie; technika ważniejsza niż wysiłek.'); break;
+      }
+      case 'tempo': { const M = P ? P.M : eSec * 0.9; warm(15); st.push({ k: 'work', name: 'Trening', dur: rMin(mainSec(M)), t: band(M) || 'tempo maratonu' }); cool(10); break; }
+      case 'start':
+        title = `Start: ${distName(s.km)}`;
+        st.push({ k: 'warm', name: 'Rozgrzewka', durTxt: '10–15 min', t: 'trucht i 3–4 przebieżki' });
+        st.push({ k: 'work', name: 'Start', durTxt: distName(s.km), t: 'pierwsze kilometry spokojnie' }); break;
+      default: break;
+    }
+    if (s.note && s.type !== 'dlugi') notes.unshift(cap(s.note) + '.');
+    const total = st.reduce((a, x) => a + (x.loop ? x.loop * x.items.reduce((b, y) => b + (y.dur || 0), 0) : x.dur || 0), 0);
+    const km = kmR && s.type !== 'start' ? (kmR[0] !== kmR[1] ? `${dec(kmR[0])}–${dec(kmR[1])} km` : `${dec(kmR[0])} km`) : '';
+    const meta = [total >= 60 && s.type !== 'start' ? `ok. ${Math.round(total / 60)} min` : '', km].filter(Boolean).join(' · ');
+    return { title, meta, steps: st, notes };
+  }
+  function stepHtml(x) { return `<div class="step ${x.k}"><div class="sn">${esc(x.name)}</div><div class="sd">${esc(x.durTxt || mmss(x.dur))}</div>${x.t ? `<div class="st">${esc(x.t)}</div>` : ''}</div>`; }
+  function workoutHtml(w) {
+    return `<div class="wo">${w.steps.map((x) => (x.loop ? `<div class="loop"><div class="ln">Liczba pętli × ${x.loop}</div>${x.items.map(stepHtml).join('')}</div>` : stepHtml(x))).join('')}${w.notes.map((n) => `<p class="hint wn">${esc(n)}</p>`).join('')}</div>`;
+  }
+  const stepText = (x) => `${x.name} ${x.durTxt || mmss(x.dur)}${x.t ? ' (' + x.t + ')' : ''}`;
+  const workoutText = (w) => w.steps.map((x) => (x.loop ? `${x.loop} × [${x.items.map(stepText).join(', ')}]` : stepText(x))).join('; ');
+
   // ---------- obliczenia na ekran ----------
   function compute() {
     const t = today();
@@ -2901,7 +3013,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
       else if (show.km) show.km = [show.km * 0.8, show.km * 0.9];
     }
     else if (d.session) show = d.session.type === 'latwy' ? { type: 'latwy', minutes: d.session.minutes } : d.session;
-    const desc = d.action === 'STOP' ? { title: 'Zamiast biegu', lines: ['Spacer tylko wtedy, gdy nie boli. Przy objawach alarmowych albo bólu dłużej niż 5 dni skontaktuj się z lekarzem lub fizjoterapeutą.'] } : describe(show, mm);
+    const wo = d.action === 'STOP' ? { title: 'Zamiast biegu', meta: '', steps: [], notes: ['Spacer tylko wtedy, gdy nie boli. Przy objawach alarmowych albo bólu dłużej niż 5 dni skontaktuj się z lekarzem lub fizjoterapeutą.'] } : workout(show, mm);
     const why = [];
     if (r && r.level) why.push(`Gotowość: ${r.level.toLowerCase()}${r.weakest && r.weakest.length ? ', najsłabsze: ' + r.weakest.join(', ') : ''}.`);
     why.push(`Obciążenie: ${ctx.status.status.toLowerCase()}. ${cap(ctx.status.reasons.join('; '))}.`);
@@ -2911,7 +3023,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     const notes = (d.notes || []).filter((n) => !tips.some((t) => t.id === 'pre.heat' || t.id === 'pre.cold') || !/^(upał|mróz)/.test(n));
     return `<section class="card"><div class="kicker">Przed treningiem</div><div class="verdict"><div class="dot" style="background:${COLOR[color]}" title="${color}"></div><div>
       <div class="head">${esc(d.label)}</div></div></div>
-      <div class="session"><b>${esc(desc.title)}</b>${desc.lines.map((l) => `<div>${esc(l)}</div>`).join('')}</div>
+      <div class="session"><b>${esc(wo.title)}</b>${wo.meta ? ` <span class="dm">${esc(wo.meta)}</span>` : ''}${workoutHtml(wo)}</div>
       ${tipsHtml(tips)}
       ${notes.map((n) => `<p class="notice warn">${esc(n[0].toUpperCase() + n.slice(1))}.</p>`).join('')}
       <details class="why"><summary>Dlaczego taka decyzja?</summary>${why.map((w) => `<p class="reason">${esc(w)}</p>`).join('')}${d.action !== 'KEEP' && ctx.planned.display.type !== 'wolne' ? `<p class="reason">W planie było: ${esc(planDesc.title)}.</p>` : ''}</details>
@@ -2941,7 +3053,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
         ${field('Temperatura (°C)', `<input type="number" name="tempC" min="-30" max="45" value="${ctx.morning && ctx.morning.tempC != null ? ctx.morning.tempC : ''}">`)}
         ${d ? field('Struktura odcinków', `<input type="text" name="template" placeholder="np. 20x30s/60s albo 6x1km/2min" value="${v('template')}">`, 'opcjonalnie, dokładniejsze odcinki') : ''}
       </div>
-      <h3>Warunki</h3><div class="checks">${[['teren', 'teren, podbiegi'], ['choroba', 'byłem chory'], ['gps', 'GPS albo tętno pokazywały bzdury']].map(([k, n]) => `<label><input type="checkbox" name="flags" value="${k}" ${flags.includes(k) ? 'checked' : ''}>${n}</label>`).join('')}
+      ${flagsHtml(flags)}
         ${d && !hrOff && d.act.points.some((p) => p.hr) ? `<label><input type="checkbox" name="hrBad" value="1">tętno z tego pliku jest błędne</label>` : ''}</div>
       <h3>Tylko dla startu albo testu</h3><div class="grid">${field('Dystans', distSelect('raceDist'))}${field('Czas', `<input type="text" name="raceTime" placeholder="np. 23:20">`)}</div>
       <div class="row"><button class="btn" type="submit">Zapisz trening</button>${d ? '<button class="btn ghost small" type="button" data-act="skip-file">Pomiń ten plik</button>' : ''}</div><p class="hint" id="session-msg"></p></form>`;
@@ -3028,11 +3140,11 @@ table.plan tr.editor td { background: var(--brand-soft); }
       p.hrBroken ? 'Tętno: czujnik niesprawny, tętno pomijane; trening prowadzę po tempie i RPE.' : `Strefy tętna (${ctx.zones.sys}): ${ctx.zones.zones.map((z) => `${z.zone} ${z.lo == null ? '<' + (z.hi + 1) : z.hi == null ? z.lo + '+' : z.lo + '-' + z.hi}`).join(', ')}.`,
       `Obciążenie: ${ctx.status.status}; 7 dni ${Math.round(ctx.metrics.acute7)}, średnia tygodniowa z 28 dni ${Math.round(ctx.metrics.chronicWeekly28)}${ctx.metrics.ratio != null ? ', stosunek ' + dec(ctx.metrics.ratio, 2) : ''} (min × RPE).`,
       r ? `Dziś rano: gotowość ${r.level}${r.weakest && r.weakest.length ? ' (najsłabsze: ' + r.weakest.join(', ') + ')' : ''}; sen ${ctx.morning.sleepH} h${ctx.morning.sleepQ ? ', jakość ' + ctx.morning.sleepQ + '/5' : ''}, zmęczenie ${ctx.morning.fatigue}/10, bolesność ${ctx.morning.soreness}/10, ból ${ctx.morning.pain}/10, stres ${ctx.morning.stress}/10${ctx.morning.tempC != null ? ', temperatura ' + ctx.morning.tempC + '°C' : ''}.` : 'Dziś rano: brak oceny samopoczucia.',
-      `Plan na dziś: ${describe(ctx.planned.display).title}.` + (d ? ` Decyzja aplikacji: ${d.label}.` : ''),
+      `Plan na dziś: ${describe(ctx.planned.display).title}` + (ctx.planned.display.type !== 'wolne' ? ` (${workoutText(workout(ctx.planned.display))})` : '') + '.' + (d ? ` Decyzja aplikacji: ${d.label}.` : ''),
       ...(d ? ['Rady aplikacji przed treningiem:'].concat(tipLines(CO.pre(preInput(d, d.action === 'KEEP' || d.action === 'SOFTEN' ? ctx.planned.display : d.session)))) : []),
       `Plan tygodnia (${PHASE_PL[plan.phase] || plan.phase}, ${WTYPE_PL[plan.type] || plan.type}, ok. ${dec(plan.weekKm)} km): ` + WEEK.map((dd) => { const dt = U.addDays(plan.mon, WEEK.indexOf(dd)), x = plan.sessions.find((y) => (y.date ? y.date === dt : y.day === dd)); return `${dd} ${ddmm(dt)} ${describe(x).title}`; }).join('; ') + '.' + (plan.edited ? ' Plan zmieniony przez użytkownika.' : ''),
       ...(() => { try { const ws = projection(); return ws.length ? ['Prognoza kolejnych tygodni:'].concat(ws.map((x) => '- ' + weekSummary(x).replace(/&[a-z]+;/g, ''))) : []; } catch (e) { return []; } })(),
-      'Treningi z 14 dni:', ...(sess14.length ? sess14.map((s) => `- ${fmtDate(s.date)}: ${TYPE[s.type] || s.type}, ${s.minutes} min${s.km ? ', ' + dec(s.km, 2) + ' km' : ''}, RPE ${s.rpe}${s.flags && s.flags.length ? ', warunki: ' + s.flags.join(', ') : ''}${aiAnalysisLine(s)}`) : ['- brak']),
+      'Treningi z 14 dni:', ...(sess14.length ? sess14.map((s) => `- ${fmtDate(s.date)}: ${TYPE[s.type] || s.type}, ${s.minutes} min${s.km ? ', ' + dec(s.km, 2) + ' km' : ''}, RPE ${s.rpe}${s.flags && s.flags.length ? ', warunki: ' + s.flags.map((f) => FLAG_PL[f] || f).join(', ') : ''}${aiAnalysisLine(s)}`) : ['- brak']),
       ...(last ? [`Rady aplikacji po ostatnim treningu (${fmtDate(last.date)}):`].concat(tipLines(postTips(last))) : []),
       'Poranki z 7 dni:', ...(morn7.length ? morn7.map((m) => `- ${fmtDate(m.date)}: sen ${m.sleepH} h${m.sleepQ ? ' (jakość ' + m.sleepQ + '/5)' : ''}, zmęczenie ${m.fatigue}, bolesność ${m.soreness}, ból ${m.pain}, stres ${m.stress}${m.hrv && !p.hrBroken ? ', HRV ' + m.hrv : ''}${m.rhr && !p.hrBroken ? ', tętno spocz. ' + m.rhr : ''}`) : ['- brak']),
       ...(weekTips().length ? ['Wskazówki aplikacji na kolejny tydzień:'].concat(tipLines(weekTips())) : []),
@@ -3069,25 +3181,26 @@ table.plan tr.editor td { background: var(--brand-soft); }
   const PHASE_PL = { baza: 'baza (faza I)', budowa: 'jakość wczesna (faza II)', rozwoj: 'jakość przejściowa (faza III)', specyficzna: 'jakość końcowa (faza IV)', taper: 'taper' };
   const WTYPE_PL = { progresja: 'progresja', deload: 'tydzień lżejszy', taper: 'taper', 'tydzień startu': 'tydzień startu' };
   const ddmm = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
-  function dayRows(w, editable) {
-    return WEEK.map((d) => {
-      const date = U.addDays(w.mon, WEEK.indexOf(d)), s = w.sessions.find((x) => (x.date ? x.date === date : x.day === d)), ds = describe(s);
-      const done = S.sessions.filter((x) => x.date === date);
-      const past = U.dayNum(date) < U.dayNum(ctx.t);
+  function dayCards(w, editable) {
+    return '<div class="days">' + WEEK.map((d) => {
+      const date = U.addDays(w.mon, WEEK.indexOf(d)), s = w.sessions.find((x) => (x.date ? x.date === date : x.day === d));
+      const done = S.sessions.filter((x) => x.date === date), past = U.dayNum(date) < U.dayNum(ctx.t);
       const doneTxt = done.length ? `<div class="done">Zrobione: ${done.map((x) => `${esc(TYPE[x.type] || x.type)}${x.km ? ' ' + dec(x.km) + ' km' : ''}`).join(', ')}</div>` : '';
       const editBtn = editable && !past && s ? `<button class="btn ghost small" data-act="edit-day" data-mon="${w.mon}" data-date="${date}">Zmień</button>` : '';
-      let row = `<tr${past ? ' class="past"' : ''}><td>${DAY_NAME[d]} ${ddmm(date)}${date === ctx.t ? ' <span class="pill">dziś</span>' : ''}</td><td><b>${esc(ds.title)}</b>${doneTxt}</td><td>${ds.lines.map(esc).join('<br>')}</td><td>${editBtn}</td></tr>`;
+      const head = `<div class="dh"><div><b>${DAY_NAME[d]} ${ddmm(date)}</b>${date === ctx.t ? ' <span class="pill">dziś</span>' : ''}</div>${editBtn}</div>`;
+      let body;
+      if (!s || s.type === 'wolne') body = `<div class="dt rest">Dzień wolny <span class="dm">odpoczynek albo spacer</span></div>`;
+      else { const wo = workout(s); body = `<div class="dt">${esc(wo.title)}${wo.meta ? ` <span class="dm">${esc(wo.meta)}</span>` : ''}</div>${workoutHtml(wo)}`; }
+      let editor = '';
       if (planEdit && planEdit.date === date && planEdit.mon === w.mon) {
         const free = WEEK.map((x) => U.addDays(w.mon, WEEK.indexOf(x))).filter((x) => x !== date && U.dayNum(x) >= U.dayNum(ctx.t));
-        row += `<tr class="editor"><td colspan="4"><div class="row" style="margin:0"><select id="edit-sel" aria-label="Zmiana treningu">${free.map((x) => `<option value="move:${x}">Przenieś na ${DAY_NAME[dow(x)]} ${ddmm(x)}${w.sessions.some((y) => y.date === x) ? ' (zamiana dni)' : ''}</option>`).join('')}${s && s.type !== 'latwy' ? '<option value="easy">Zamień na bieg łatwy</option>' : ''}<option value="rest">Wolne zamiast treningu</option></select>
-          <button class="btn small" data-act="edit-apply">Zapisz zmianę</button><button class="btn ghost small" data-act="edit-cancel">Anuluj</button></div></td></tr>`;
+        editor = `<div class="editor"><select id="edit-sel" aria-label="Zmiana treningu">${free.map((x) => `<option value="move:${x}">Przenieś na ${DAY_NAME[dow(x)]} ${ddmm(x)}${w.sessions.some((y) => y.date === x) ? ' (zamiana dni)' : ''}</option>`).join('')}${s && s.type !== 'latwy' ? '<option value="easy">Zamień na bieg łatwy</option>' : ''}<option value="rest">Wolne zamiast treningu</option></select>
+          <div class="row" style="margin-top:8px"><button class="btn small" data-act="edit-apply">Zapisz zmianę</button><button class="btn ghost small" data-act="edit-cancel">Anuluj</button></div></div>`;
       }
-      return row;
-    }).join('');
+      return `<div class="day${past ? ' past' : ''}${!s || s.type === 'wolne' ? ' off' : ''}">${head}${body}${doneTxt}${editor}</div>`;
+    }).join('') + '</div>';
   }
-  function weekTable(w, editable) {
-    return `<div class="tablewrap"><table class="plan"><thead><tr><th>Dzień</th><th>Trening</th><th>Szczegóły</th><th></th></tr></thead><tbody>${dayRows(w, editable)}</tbody></table></div>`;
-  }
+  const weekTable = dayCards;
   function weekSummary(w) {
     const l = w.sessions.find((x) => x.type === 'dlugi'), st = w.sessions.find((x) => x.type === 'start');
     return `${ddmm(w.mon)}–${ddmm(U.addDays(w.mon, 6))} · ${esc(PHASE_PL[w.phase] || w.phase)} · ${esc(WTYPE_PL[w.type] || w.type)} · ok. ${dec(w.weekKm)} km${l ? ' · długi ' + dec(l.km) + ' km' : ''}${st ? ' · START' : ''}`;
@@ -3408,9 +3521,11 @@ table.plan tr.editor td { background: var(--brand-soft); }
         ${kpi(Math.round(s.minutes * s.rpe), 'obciążenie (min × RPE)')}${trimp ? kpi(Math.round(trimp), 'TRIMP z tętna') : ''}</div>
       ${a.gapPace ? `<p class="hint" style="margin-top:10px">Tempo wyrównane: tempo na płaskim przy tym samym wysiłku, ${a.gapSource === 'zegarek' ? 'z zegarka' : 'z modelu kosztu biegu Minettiego (2002); w zbiegach model może zawyżać ulgę'}.</p>` : ''}
       ${a.flags.map((f) => `<p class="notice${f.level === 'warn' ? ' warn' : ''}">${esc(f.text)}.</p>`).join('')}
-      <details class="why"${s.rpeEstimated ? ' open' : ''}><summary>Popraw rodzaj albo RPE${s.rpeEstimated ? ' (RPE szacowane)' : ''}</summary>
+      ${(s.flags || []).length ? `<p class="hint">Warunki: ${esc((s.flags || []).map((f) => FLAG_PL[f] || f).join(', '))}.</p>` : ''}
+      <details class="why"${s.rpeEstimated ? ' open' : ''}><summary>Popraw rodzaj, RPE albo warunki${s.rpeEstimated ? ' (RPE szacowane)' : ''}</summary>
         <form data-form="fix" data-id="${s.id}"><div class="grid" style="margin-top:8px">${field('Rodzaj', `<select name="type">${Object.keys(TYPE).filter((k) => k !== 'wolne').map((k) => `<option value="${k}" ${k === s.type ? 'selected' : ''}>${TYPE[k]}</option>`).join('')}</select>`)}
         ${field('RPE całej sesji', `<select name="rpe">${RPE_TXT.map((t, i) => `<option value="${i}" ${Math.round(s.rpe) === i ? 'selected' : ''}>${t}</option>`).join('')}</select>`)}</div>
+        ${flagsHtml(s.flags || [])}</div>
         <div class="row"><button class="btn small" type="submit">Zapisz poprawkę</button></div></form></details></section>`;
     if (chartData) {
       h += `<section class="card"><h2>Przebieg</h2><div class="readout" id="readout">Przesuń palcem albo kursorem po wykresie.</div>
@@ -3546,7 +3661,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     }
     if (kind === 'fix') {
       const s = S.sessions.find((x) => x.id === f.getAttribute('data-id')); if (!s) return;
-      s.type = fd.get('type'); s.rpe = num(fd.get('rpe')); s.rpeEstimated = false;
+      s.type = fd.get('type'); s.rpe = num(fd.get('rpe')); s.rpeEstimated = false; s.flags = fd.getAll('flags');
       save(); render(); toast('Poprawka zapisana'); return;
     }
     if (kind === 'session') {
