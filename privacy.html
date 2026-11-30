@@ -26,13 +26,13 @@ a.back { display: inline-flex; align-items: center; min-height: 44px; font-weigh
 <a class="back" href="./">Wróć do aplikacji</a>
 <article>
 <h1>Prywatność i zasady SKADRA</h1>
-<p class="muted">Wersja aplikacji 0.7. Obowiązuje od 30.11.2026.</p>
+<p class="muted">Wersja aplikacji 0.8. Obowiązuje od 01.12.2026.</p>
 
 <h2>W skrócie</h2>
 <ul>
 <li>SKADRA działa w Twojej przeglądarce i nie ma własnego serwera. Autor aplikacji nie dostaje Twoich danych.</li>
 <li>Bez konta dane są tylko w tej przeglądarce (pamięć lokalna przeglądarki).</li>
-<li>Po zalogowaniu kontem Google dane są też w jednym pliku <b>SKADRA-dane.json</b> na Twoim Dysku Google. Aplikacja widzi tylko pliki, które sama utworzyła; nie widzi innych plików na Dysku.</li>
+<li>Po zalogowaniu kontem Google dane są też w dwóch plikach na Twoim Dysku Google: <b>SKADRA-dane.json</b> (dane) i <b>SKADRA-analizy.json</b> (analizy plików z zegarka). Aplikacja widzi tylko pliki, które sama utworzyła; nie widzi innych plików na Dysku.</li>
 <li>Nie ma reklam, analityki, plików cookie ani śledzenia.</li>
 </ul>
 
@@ -44,7 +44,7 @@ a.back { display: inline-flex; align-items: center; min-height: 44px; font-weigh
 <p>Logowanie przez Google prosi tylko o zgodę na zakres „pliki Dysku utworzone przez tę aplikację” (drive.file). Na tej podstawie aplikacja:</p>
 <ul>
 <li>odczytuje adres e-mail i nazwę Twojego konta Google, żeby przypisać dane do tego konta i nie pomylić kont na jednym urządzeniu;</li>
-<li>tworzy, czyta i aktualizuje plik SKADRA-dane.json, żeby dane były takie same na Twoich urządzeniach.</li>
+<li>tworzy, czyta i aktualizuje pliki SKADRA-dane.json i SKADRA-analizy.json, żeby dane były takie same na Twoich urządzeniach.</li>
 </ul>
 <p>Token logowania Google jest ważny około godziny i trzymany tylko w pamięci otwartej karty. Aplikacja nie zapisuje hasła ani tokenu.</p>
 <p>Wykorzystanie i przekazywanie przez SKADRA informacji otrzymanych z interfejsów API Google jest zgodne z <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">zasadami Google API Services User Data Policy</a>, w tym z wymaganiami dotyczącymi ograniczonego użycia (Limited Use). Dane z Google nie są przekazywane nikomu ani używane do reklam.</p>
@@ -56,7 +56,7 @@ a.back { display: inline-flex; align-items: center; min-height: 44px; font-weigh
 <ul>
 <li>Kopię wszystkich danych pobierzesz w Profilu: „Pobierz kopię danych” (plik JSON).</li>
 <li>Bez konta: Profil, „Usuń wszystkie dane” usuwa dane z przeglądarki.</li>
-<li>Z kontem: „Wyloguj” usuwa dane z tego urządzenia (zostają na koncie), a „Usuń dane z konta” przenosi plik SKADRA-dane.json do kosza Dysku Google. Google usuwa pliki z kosza na stałe po 30 dniach; możesz też opróżnić kosz od razu.</li>
+<li>Z kontem: „Wyloguj” usuwa dane z tego urządzenia (zostają na koncie), a „Usuń dane z konta” przenosi oba pliki do kosza Dysku Google. Google usuwa pliki z kosza na stałe po 30 dniach; możesz też opróżnić kosz od razu.</li>
 <li>Zgodę dla aplikacji cofniesz w ustawieniach konta Google: <a href="https://myaccount.google.com/connections" rel="noopener">myaccount.google.com/connections</a>.</li>
 </ul>
 

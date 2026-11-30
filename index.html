@@ -6,7 +6,7 @@
 <title>SKADRA: trener biegowy</title>
 <meta name="description" content="Trener biegowy: plan do startu, analiza treningów z zegarka, rady przed i po treningu.">
 <meta name="theme-color" content="#1f9d63">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-17aqwoEzK91Dv0tpaICod6+CnAb+9eq2Mk45eK1QUsg=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-tjtainvHHfKwyS4+FktJFfHBrOFt7YtetteP6W1JbDQ=' 'sha256-knuytJXjluMiFj38t+6oDfcy+V2a8qi9SH8GV2bLHi8=' 'sha256-aRgvG+y/BI24QnIO+MvaHOPwDJ0H/NqO5miNzoheuwQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-17aqwoEzK91Dv0tpaICod6+CnAb+9eq2Mk45eK1QUsg=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-F2SweG87NW+gLeT959Z2nvrK/Hwq136mgMzVQDAQ2rw=' 'sha256-R+GfULRgeXr0j9YZwxRQ0SpSGojnuRQBQEXWDpr9jjw=' 'sha256-vO9LoFDp09T1IW88WmI2s89Ud5mP0MhnD5VbqsqegOs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -176,16 +176,39 @@ table.plan tr.editor td { background: var(--brand-soft); }
 .rc-act { display: flex; gap: 12px; flex-wrap: wrap; }
 .rc .notice { flex-basis: 100%; }
 /* nowa wersja aplikacji */
-.update { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 25; display: flex; align-items: center; gap: 12px; background: var(--ink); color: var(--bg); padding: 8px 8px 8px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); max-width: calc(100% - 24px); }
+.update { position: fixed; left: 12px; right: 12px; bottom: 16px; margin: 0 auto; max-width: 560px; z-index: 25; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; background: var(--ink); color: var(--bg); padding: 10px 12px 10px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); }
+.update [data-upd] { flex: 1 1 200px; }
 .plan-more { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+/* okno trenera: kroki i potwierdzenie */
+ol.how { margin: 0 0 10px; padding-left: 20px; font-size: 14px; color: var(--muted); }
+ol.how li { margin: 2px 0; }
+.notice.ok { border-color: var(--ok-text); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* drabina stref tętna: najwyższa intensywność na górze */
+.ladder { display: grid; gap: 4px; margin-top: 6px; }
+.zl { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 10px; }
+.zl .zn { align-self: stretch; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 800; color: #fff; background: var(--btn); }
+.zl .zn.z1 { opacity: 0.45; } .zl .zn.z2 { opacity: 0.6; } .zl .zn.z3 { opacity: 0.72; } .zl .zn.z4 { opacity: 0.84; }
+.zl .zn.z5, .zl .zn.z6, .zl .zn.z7 { opacity: 1; }
+.zl .zr { display: grid; font-size: 14px; } .zl .zr span { color: var(--muted); font-size: 13px; }
+.zl .zp { font-variant-numeric: tabular-nums; font-weight: 700; }
+.update .btn.ghost { color: var(--bg); border-color: var(--bg); }
+/* notatki trenera */
+.coachnote { margin-top: 12px; border-left: 4px solid var(--btn); background: var(--brand-soft); border-radius: 8px; padding: 10px 12px; }
+.coachnote .cn-h { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.coachnote p { margin: 0; font-size: 15px; }
+.coachnote details { margin-top: 6px; }
+.coachnote .src { color: var(--muted); font-size: 13px; }
+.pnl { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 15px; }
+.pn { margin: 4px 0 10px; font-size: 15px; border-left: 3px solid var(--btn); padding-left: 8px; }
 
 </style>
 </head>
 <body>
 <header id="hdr"></header>
 <main id="app"></main>
-<footer>SKADRA 0.7. Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoim pliku na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
+<footer>SKADRA 0.8 (kod 4019a9e). Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoich plikach na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
 <script>
 /* Silnik SKADRA v1.4 (30.11.2026)
  * Jawne reguły treningowe dla biegacza. Bez uczenia maszynowego: moduł Uczenie to średnia ważona
@@ -2008,7 +2031,13 @@ table.plan tr.editor td { background: var(--brand-soft); }
     friel: 'Friel, TrainingPeaks: dryf Pa:HR poniżej 5% to dobra wytrzymałość tlenowa',
     heat: 'Reguła D5 (praktyka): w upale wolniej o 5-15 s/km i biegaj po RPE',
     long10: 'Reguła L7 (badanie kohortowe): bieg dłuższy o ponad 10% od najdłuższego z 30 dni zwiększa ryzyko urazu',
-    hooper: 'Hooper i Mackinnon 1995: jakość snu, zmęczenie, stres i bolesność jako codzienne wskaźniki samopoczucia'
+    hooper: 'Hooper i Mackinnon 1995: jakość snu, zmęczenie, stres i bolesność jako codzienne wskaźniki samopoczucia',
+    sleepLoss: 'Craven i wsp. 2022, metaanaliza (Sports Medicine): po nocy z 6 h snu lub mniej wydolność wytrzymałościowa spada średnio o 5,5%; zadania po południu tracą wyraźnie, rano w dużej mierze nie',
+    hrvGuided: 'Düking i wsp. 2021; Manresa-Rocamora i wsp. 2021 (metaanalizy): trening sterowany HRV daje mocną jednostkę przy HRV w normie, lekką przy HRV poza normą; efekt podobny albo nieco lepszy niż plan stały, mniej osób bez postępu',
+    strides: 'Daniels, Running Formula: przebieżki 20 s z pełnym odpoczynkiem poprawiają ekonomię i szybkość bez zmęczenia',
+    srpe: 'Foster i wsp. 2001: obciążenie sesji = czas (min) × RPE całej sesji',
+    cadence: 'Heiderscheit i wsp. 2011 (Med Sci Sports Exerc): kadencja wyższa o 5-10% od własnej zmniejsza obciążenie kolana; związku z mniejszą liczbą urazów nie potwierdzono',
+    load: 'Reguła L8 (praktyka): obciążenie 7 dni wyraźnie ponad średnią z 4 tygodni oznacza ryzyko przeciążenia'
   };
   // warunki, które zmieniają tempo przy tym samym wysiłku: trening nie świadczy o formie (silnik: U16)
   const COND = {
@@ -2153,7 +2182,145 @@ table.plan tr.editor td { background: var(--brand-soft); }
     return top(t);
   }
 
-  return { pre, post, week, fasterThanEasy, CFG, SRC, COND };
+
+  // ---------- OD TRENERA: najbliższy trening (3-5 zdań z danych całego dnia) ----------
+  // inp: {when, isToday, planned:{type,km,mainKm,strides}, title, morning, ready, decision, sleepNormH, status, ratio,
+  //       daysSinceHard, recoveryNeed, next:{type,when,days}, race:{name,days}, hrBroken}
+  const TYPE_PL = { latwy: 'bieg łatwy', dlugi: 'długi bieg', tempo: 'tempo maratońskie', prog: 'próg', interwaly: 'interwały', rytmy: 'rytmy', start: 'start', test: 'test', regeneracja: 'regeneracja' };
+  function sessionNote(inp) {
+    const m = inp.morning, r = inp.ready, d = inp.decision, type = inp.planned && inp.planned.type, L = [], srcs = [];
+    if (!type || type === 'wolne') return null;
+    const add = (text, src) => { L.push(text); if (src && !srcs.includes(src)) srcs.push(src); };
+    const norm = inp.sleepNormH, f = (r && r.factors) || [];
+    const hrvF = f.find((x) => x.name === 'HRV' && x.level), hrvOff = hrvF && hrvF.level !== 'WYSOKA';
+    const hard = HARD.includes(type);
+    // 1. dane
+    if (m) {
+      const parts = [];
+      if (isNum(m.sleepH)) parts.push(`sen ${pl(m.sleepH, 1)} h${isNum(norm) ? ` (Twoja norma ${pl(norm, 1)} h)` : ''}`);
+      if (isNum(m.sleepQ) && m.sleepQ <= 2) parts.push('słaba jakość snu');
+      if (isNum(m.fatigue)) parts.push(`zmęczenie ${m.fatigue}/10`);
+      if (isNum(m.soreness) && m.soreness >= 4) parts.push(`bolesność ${m.soreness}/10`);
+      if (isNum(m.pain) && m.pain >= 1) parts.push(`ból ${m.pain}/10`);
+      if (isNum(m.stress) && m.stress >= 6) parts.push(`stres ${m.stress}/10`);
+      if (hrvF && !inp.hrBroken) parts.push(hrvF.note);
+      (m.context || []).forEach((c) => parts.push(c === 'alkohol' ? 'alkohol wczoraj' : c === 'infekcja' ? 'początek infekcji' : c === 'podróż' ? 'podróż' : c));
+      add(`Rano: ${parts.join(', ')}.${r && r.level && r.level !== 'STOP' ? ` Gotowość ${r.level.toLowerCase()}.` : ''}`);
+    } else if (inp.isToday) add('Nie ma jeszcze porannej oceny, więc nie wiem, jak się dziś czujesz. Wypełnij ją przed treningiem (ok. 30 s), a dopasuję trening.');
+    else add(`To trening na ${inp.when}. Rano tego dnia zrób ocenę gotowości; teraz oceniam obciążenie i regenerację.`);
+    // 2. co to znaczy (najważniejsze dwie rzeczy)
+    const why = [];
+    if (m && isNum(m.sleepH) && m.sleepH <= 6) why.push(['Po nocy z 6 h snu lub mniej wydolność wytrzymałościowa spada średnio o ok. 5,5%, po południu bardziej niż rano.', SRC.sleepLoss]);
+    if (hrvOff && !inp.hrBroken) why.push(['Przy HRV poza Twoją normą trening sterowany HRV wybiera niską intensywność, a mocną jednostkę zostawia na dzień z HRV w normie.', SRC.hrvGuided]);
+    if (inp.status === 'PRZECIĄŻENIE' || inp.status === 'ZMĘCZENIE') why.push([`Obciążenie z 7 dni jest wysokie wobec 4 tygodni${isNum(inp.ratio) ? ` (stosunek ${pl(inp.ratio, 2)})` : ''}: bez regeneracji rośnie ryzyko przeciążenia.`, SRC.load]);
+    if (hard && isNum(inp.daysSinceHard) && isNum(inp.recoveryNeed) && inp.daysSinceHard < inp.recoveryNeed) why.push([`Ostatni mocny trening był ${days(inp.daysSinceHard)} temu, a po akcentach regenerujesz się zwykle ok. ${days(Math.round(inp.recoveryNeed * 10) / 10)}.`, 'Uczenie U7: Twój czas regeneracji']);
+    const goodDay = m && r && r.level === 'WYSOKA' && inp.status === 'ŚWIEŻOŚĆ' && !(isNum(m.pain) && m.pain >= 1) && !(isNum(m.sleepH) && isNum(norm) && m.sleepH < norm - 0.5);
+    if (!why.length && goodDay) why.push([hard ? 'Wyspany i bez zmęczenia: w treningu sterowanym gotowością mocne jednostki robi się właśnie w takie dni.' : 'Wyspany i bez zmęczenia: dobry dzień na spokojną, pełną objętość.', SRC.hrvGuided]);
+    if (!why.length && r && r.level === 'ŚREDNIA' && r.weakest && r.weakest.length) why.push([`Słabszy wskaźnik: ${r.weakest.join(', ')}. Plan może zostać, ale bez dokładania.`, SRC.hooper]);
+    why.slice(0, 2).forEach(([t, s2]) => add(t, s2));
+    // 3. decyzja: w górę, bez zmian, w dół
+    let adjust = 'keep';
+    const title = inp.title || TYPE_PL[type] || type, next = inp.next, race = inp.race;
+    const nextHard = next && next.days <= 1 && (HARD.includes(next.type) || next.type === 'dlugi');
+    if (d && d.action === 'STOP') { adjust = 'stop'; add(`Dziś bez biegania${d.reasons && d.reasons[0] ? ': ' + d.reasons[0] : ''}. Przy bólu w klatce piersiowej, duszności, kołataniu serca albo gorączce skontaktuj się z lekarzem.`); }
+    else if (d && d.action === 'REST') { adjust = 'rest'; add('Dziś wolne albo spacer i mobilność: kilka słabszych wskaźników naraz to sygnał, że organizm potrzebuje odpoczynku.', SRC.hooper); }
+    else if (d && d.action === 'DELOAD') { adjust = 'down'; add('Zaczynamy lżejsze dni: mniej kilometrów, akcenty łagodniej, aż obciążenie wróci do normy.', SRC.load); }
+    else if (d && d.action === 'SWAP') { adjust = 'swap'; const ss = d.session || {}; add(`Zamiast treningu „${title}”: bieg łatwy${ss.minutes ? ' ' + ss.minutes + ' min' : ''}${ss.rpe ? ', RPE ' + ss.rpe : ''}. Akcent wróci, gdy gotowość będzie wysoka.`); }
+    else if (d && d.action === 'SOFTEN') { adjust = 'down'; add(type === 'latwy' || type === 'dlugi' ? `Zostaje ${TYPE_PL[type]}, ale o 10–20% krótszy i w wolniejszej części tempa E.` : `Zostaje „${title}”, ale część główna krótsza o 10–20% i tempo w wolniejszej połowie widełek.`); }
+    else if (inp.isToday && goodDay && !nextHard && !(race && race.days <= 7) && !(hard && isNum(inp.daysSinceHard) && isNum(inp.recoveryNeed) && inp.daysSinceHard < inp.recoveryNeed)) {
+      adjust = 'up';
+      if (type === 'latwy') add(inp.planned.strides ? 'Plan bez zmian; przebieżki zrób w pełni, z pełnym odpoczynkiem między nimi.' : 'Plan bez zmian, a jeśli nogi są lekkie, dodaj na końcu 4–6 przebieżek po 20 s z pełnym odpoczynkiem.', SRC.strides);
+      else if (type === 'dlugi') add('Plan bez zmian; jeśli czujesz się świetnie, ostatnie 15 min pobiegnij w szybszej części tempa E, nie szybciej.', SRC.daniels);
+      else if (type === 'start' || type === 'test') add('Dzień na pełny wysiłek: rozgrzewka 15 min z 3–4 przebieżkami, start równo.');
+      else add('Plan bez zmian; jeśli rozgrzewka idzie lekko, ostatni odcinek pobiegnij w szybszej połowie widełek. Nie dokładaj odcinków.', SRC.daniels);
+    } else if (d || !inp.isToday) add(d ? 'Plan bez zmian.' : hard ? 'Plan zostaje, jeśli rano gotowość będzie wysoka; przy słabym śnie albo bólu zamienię akcent na bieg łatwy.' : 'Plan zostaje bez zmian.');
+    // 4. co dalej: start albo jutrzejszy kluczowy trening
+    if (race && race.days >= 0 && race.days <= 14) add(`Do startu ${race.name} ${race.days === 1 ? 'został 1 dzień' : `zostało ${race.days} dni`}: liczy się świeżość, nic ponad plan.`);
+    else if (nextHard && adjust !== 'stop') add(`${cap1(next.when)} ${TYPE_PL[next.type] || next.type}: ${inp.isToday ? 'dziś' : 'w tym treningu'} nic ponad plan, żeby przyjść na niego wypoczętym.`);
+    // 5. pora dnia po krótkim śnie, gdy akcent zostaje
+    if (inp.isToday && m && isNum(m.sleepH) && m.sleepH <= 6 && hard && (!d || d.action === 'KEEP' || d.action === 'SOFTEN')) add('Jeśli możesz, zrób akcent rano: po skróconym śnie wysiłek rano tracił mniej niż po południu.', SRC.sleepLoss);
+    return { lines: L.slice(0, 5), adjust, srcs };
+  }
+  const cap1 = (x) => (x ? x[0].toUpperCase() + x.slice(1) : x);
+
+  // ---------- KOMENTARZ DO KAŻDEGO PARAMETRU ANALIZY ----------
+  // inp: {session, analysis, planned:{km}, paces, hrmax, hasHr, hrBroken, zones:[{zone,lo,hi}], longest30, typicalLoad}
+  const median = (arr) => { const a = arr.slice().sort((x, y) => x - y); return a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null; };
+  const zoneOf = (v, zs) => { for (const z of zs || []) if ((z.lo == null || v >= z.lo) && (z.hi == null || v <= z.hi)) return z.zone; return null; };
+  const HR_TARGET = { latwy: ['Z1', 'Z2'], dlugi: ['Z2'], regeneracja: ['Z1'], tempo: ['Z3'], prog: ['Z4'], interwaly: ['Z4', 'Z5'], rytmy: ['Z4', 'Z5'] };
+  function paramNotes(inp) {
+    const s = inp.session, a = inp.analysis, P = inp.paces, out = {};
+    if (!s || !a) return out;
+    const type = s.type, km = (a.dist || 0) / 1000, easy = type === 'latwy' || type === 'dlugi' || type === 'regeneracja';
+    const cond = condOf(s), mid = (x) => (Array.isArray(x) ? (x[0] + x[1]) / 2 : x);
+    // dystans: wobec planu i zasady +10% od najdłuższego z 30 dni
+    const pk = inp.planned && isNum(mid(inp.planned.km)) ? mid(inp.planned.km) : null;
+    const parts = [];
+    if (pk && pk > 0) { const dv = (km / pk - 1) * 100; parts.push(Math.abs(dv) <= 10 ? `Plan ok. ${pl(pk, 1)} km: zrobione ${pl(km, 1)} km, zgodnie z planem.` : `Plan ok. ${pl(pk, 1)} km: zrobione ${pl(km, 1)} km, o ${pl(Math.abs(dv))}% ${dv > 0 ? 'więcej' : 'mniej'}.`); }
+    if (isNum(inp.longest30) && inp.longest30 > 0 && km > inp.longest30 * 1.1) parts.push(`O ${pl((km / inp.longest30 - 1) * 100)}% dłuższy niż najdłuższy bieg z 30 dni (${pl(inp.longest30, 1)} km): następne wydłużaj najwyżej o 10%.`);
+    else if (type === 'dlugi' && isNum(inp.longest30) && inp.longest30 > 0) parts.push(`Najdłuższy bieg z 30 dni: ${pl(inp.longest30, 1)} km; ten mieści się w zasadzie +10%.`);
+    if (!parts.length) parts.push(isNum(inp.longest30) && inp.longest30 > 0 ? `Najdłuższy bieg z 30 dni przed nim: ${pl(inp.longest30, 1)} km; ten mieści się w zasadzie +10%.` : 'Pierwszy zapisany bieg z 30 dni: od niego liczę zasadę +10% dla kolejnych długich biegów.');
+    out.dist = { text: parts.join(' '), src: SRC.long10 };
+    // czas: postoje i długość
+    const pause = isNum(a.pauseSec) && a.timer > 0 ? a.pauseSec / a.timer : 0, mov = (a.moving || a.timer || 0) / 60;
+    out.time = pause > 0.1 ? { text: `Postoje zajęły ${pl(pause * 100)}% czasu; tempo liczę tylko z ruchu.` }
+      : mov >= 90 ? { text: `Ponad 90 min w ruchu: przy takim czasie 30–60 g węglowodanów na godzinę podtrzymuje tempo.`, src: SRC.issnFuel }
+        : { text: `${Math.round(mov)} min w ruchu bez dłuższych postojów.` };
+    // tempo: wobec Twoich temp Danielsa
+    const pc = (x) => pace(x) + '/km';
+    if (!P) out.pace = { text: 'Bez aktualnego wyniku startu nie mam temp odniesienia: zrób test 5 km albo wpisz ostatni start w profilu.' };
+    else if (easy) {
+      const v = a.gapPace || a.pace, lo = P.E[0], hi = P.E[1];
+      out.pace = { text: v < lo - 5 ? `${a.gapPace ? 'Tempo wyrównane' : 'Tempo'} ${pc(v)} jest szybsze niż Twoje E (${pace(lo)}–${pace(hi)}): bieg łatwy był za mocny.` : v > hi + 30 ? `${pc(v)}: wolniej niż E (${pace(lo)}–${pace(hi)}); w porządku przy zmęczeniu, wietrze albo w terenie.` : `${pc(v)} mieści się w Twoim tempie E (${pace(lo)}–${pace(hi)}): tak ma wyglądać bieg łatwy.`, src: SRC.daniels };
+    } else if (a.reps && a.reps.reps && a.reps.reps.length) {
+      const tgt = type === 'prog' ? P.T : type === 'interwaly' ? P.I : type === 'rytmy' ? (P.R || P.I) : type === 'tempo' ? P.M : null;
+      const med = median(a.reps.reps.map((x) => x.pace).filter(isNum));
+      out.pace = tgt && med ? { text: `Odcinki średnio ${pc(med)} wobec celu ${pace(tgt)} ±0:15: ${Math.abs(med - tgt) <= 15 ? 'w widełkach.' : med < tgt ? 'szybciej niż trzeba; szybciej nie daje większej korzyści.' : 'wolniej niż cel; sprawdź zmęczenie i teren.'}`, src: SRC.daniels } : { text: `Średnie tempo ${pc(a.pace)} liczy całość z rozgrzewką; oceniaj odcinki.` };
+    } else out.pace = { text: `Średnie tempo ${pc(a.pace)} liczy całość razem z rozgrzewką i schłodzeniem.` };
+    if (cond.length && out.pace) out.pace.text += ` Warunki (${cond.map((k) => COND[k].txt).join(', ')}): tempo nie świadczy o formie.`;
+    // tempo wyrównane: ile kosztował teren
+    if (a.gapPace && isNum(a.pace)) { const dlt = a.pace - a.gapPace; out.gap = { text: Math.abs(dlt) < 5 ? `Teren prawie nie zmienił tempa (różnica ${Math.round(Math.abs(dlt))} s/km).` : `Teren ${dlt > 0 ? 'kosztował' : 'dodał'} ok. ${Math.round(Math.abs(dlt))} s/km: na płaskim przy tym samym wysiłku biegłbyś ${pc(a.gapPace)}.`, src: 'Minetti 2002; zegarek (Equivalent Speed)' }; }
+    // przewyższenia na kilometr
+    if (isNum(a.ascent) && km > 0.5) { const g = a.ascent / km; out.elev = { text: `${pl(g)} m w górę na km: ${g < 5 ? 'płasko.' : g <= 15 ? 'pagórkowato; podbiegi podnoszą tętno i RPE przy tym samym tempie.' : 'dużo podbiegów; oceniaj ten bieg po tempie wyrównanym i RPE.'}` }; }
+    // tętno: strefa średniego tętna wobec celu rodzaju treningu
+    if (inp.hasHr && a.hr && isNum(a.hr.avg)) {
+      const z = zoneOf(a.hr.avg, inp.zones), pct = inp.hrmax ? Math.round((a.hr.avg / inp.hrmax) * 100) : null, tgt = HR_TARGET[type];
+      if (easy && z && tgt) out.hr = { text: `Średnio ${a.hr.avg} ud/min${pct ? ` (${pct}% HRmax)` : ''}, strefa ${z}: ${tgt.includes(z) ? 'zgodnie z celem.' : `cel to ${tgt.join('–')}${tgt.includes('Z2') && (z === 'Z1') ? ', ale niżej też jest w porządku.' : '; ciepło, zmęczenie i podbiegi podnoszą tętno przy tym samym tempie.'}`}` };
+      else out.hr = { text: `Średnio ${a.hr.avg}, maks. ${a.hr.max} ud/min${inp.hrmax ? ` (${Math.round((a.hr.max / inp.hrmax) * 100)}% HRmax)` : ''}; średnia zawiera rozgrzewkę i przerwy, więc oceniaj tętno odcinków.` };
+    } else out.hr = { text: inp.hrBroken || s.hrIgnored ? 'Tętno pominięte (czujnik oznaczony jako niesprawny): oceniaj po tempie i RPE.' : 'W pliku nie ma tętna.' };
+    // obciążenie sRPE wobec Twojej typowej wartości dla tego rodzaju
+    if (isNum(s.minutes) && isNum(s.rpe)) { const ld = Math.round(s.minutes * s.rpe); out.load = { text: isNum(inp.typicalLoad) && inp.typicalLoad > 0 ? `${ld} to ok. ${Math.round((ld / inp.typicalLoad) * 100)}% Twojej typowej wartości dla treningu „${TYPE_PL[type] || type}” z 28 dni.` : `${ld} (minuty × RPE). Porównam z kolejnymi treningami tego rodzaju.`, src: SRC.srpe }; }
+    // kilometry: równość tempa i druga połowa wobec pierwszej
+    const full = (a.splits || []).filter((x) => x.m >= 990).map((x) => (isNum(x.gap) ? x.gap : x.pace)).filter(isNum);
+    if (full.length >= 4) {
+      const h = Math.floor(full.length / 2), m1 = full.slice(0, h).reduce((x, y) => x + y, 0) / h, m2 = full.slice(h).reduce((x, y) => x + y, 0) / (full.length - h);
+      const mean = full.reduce((x, y) => x + y, 0) / full.length, cv = Math.sqrt(full.reduce((x, y) => x + (y - mean) * (y - mean), 0) / full.length) / mean * 100, dv = (m2 / m1 - 1) * 100;
+      out.splits = { text: `${Math.abs(dv) < 2 ? 'Obie połowy równo' : dv < 0 ? `Druga połowa szybsza o ${pl(-dv, 1)}% (negatywny split)` : `Druga połowa wolniejsza o ${pl(dv, 1)}%`}; rozrzut kilometrów ${pl(cv, 1)}%${a.splits.some((x) => isNum(x.gap)) ? ' (z tempa wyrównanego)' : ''}.${easy && dv > 5 ? ' W biegu łatwym zacznij spokojniej.' : ''}` };
+    }
+    // czas w strefach
+    const pz = a.paceZones && a.paceZones.zones, hz = inp.hasHr && a.hrZones && a.hrZones.zones;
+    const share = (zs, names) => { const t = zs.reduce((x, z) => x + (z.sec || 0), 0); return t > 0 ? zs.filter((z) => names.includes(z.zone)).reduce((x, z) => x + (z.sec || 0), 0) / t : null; };
+    if (pz || hz) {
+      if (easy) {
+        const e = pz ? share(pz, ['E', 'wolno']) : null, h12 = hz ? share(hz, ['Z1', 'Z2']) : null;
+        const t1 = [e != null ? `${Math.round(e * 100)}% czasu w tempie E albo wolniej` : null, h12 != null ? `${Math.round(h12 * 100)}% w Z1–Z2` : null].filter(Boolean).join(' i ');
+        const ok = (e == null || e >= 0.75) && (h12 == null || h12 >= 0.75);
+        out.zones = { text: `${cap1(t1)}: ${ok ? 'zgodnie z celem biegu łatwego.' : 'za dużo czasu wyżej; bieg łatwy ma być naprawdę łatwy.'}`, src: SRC.seiler };
+      } else {
+        const w = pz ? share(pz, ['M', 'T', 'I', 'R']) : hz ? share(hz, ['Z3', 'Z4', 'Z5', 'Z5a', 'Z5b', 'Z5c']) : null;
+        if (w != null) out.zones = { text: `${Math.round(w * 100)}% czasu w ${pz ? 'tempach M–R' : 'strefach Z3 i wyżej'}: tyle trwała praca właściwa, reszta to rozgrzewka, przerwy i schłodzenie.` };
+      }
+    }
+    // przebieg: różnica wysokości i dryf
+    const ser = a.series || [], ele = ser.map((x) => x[1]).filter(isNum);
+    if (ele.length > 10) { const lo = Math.min(...ele), hi = Math.max(...ele); out.course = { text: `Różnica wysokości na trasie ${Math.round(hi - lo)} m (${Math.round(lo)}–${Math.round(hi)} m n.p.m.).${inp.hasHr && isNum(a.decoupling) && easy ? ` Tętno do tempa zmieniło się o ${pl(a.decoupling, 1)}% między połowami${a.decoupling < 5 ? ': stabilnie.' : ': sprawdź picie, ciepło i tempo początku.'}` : ''}`, src: inp.hasHr && isNum(a.decoupling) && easy ? SRC.friel : null }; }
+    // kadencja
+    const cad = a.tech && a.tech.cad;
+    if (isNum(cad)) out.cadence = { text: `Średnio ${Math.round(cad)} kroków/min. Kadencja wyższa o 5–10% od Twojej odciąża kolana, ale wpływu na urazy nie potwierdzono, więc zmieniaj ją tylko przy kłopotach z kolanami.`, src: SRC.cadence };
+    return out;
+  }
+
+  return { pre, post, week, sessionNote, paramNotes, fasterThanEasy, CFG, SRC, COND };
 });
 
 </script>
@@ -2168,8 +2335,9 @@ table.plan tr.editor td { background: var(--brand-soft); }
   else root.SkadraSync = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   const FILE_NAME = 'SKADRA-dane.json';
+  const AN_FILE = 'SKADRA-analizy.json'; // analizy plików z zegarka: duże, zmieniają się rzadko, więc osobny plik
   const SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const SIMPLE_MAX = 5 * 1024 * 1024; // Drive: prosty zapis do 5 MB, powyżej zapis wznawialny
   const DUP_MS = 120000; // ten sam trening z pliku wczytany na dwóch urządzeniach: start ±120 s
@@ -2341,7 +2509,8 @@ table.plan tr.editor td { background: var(--brand-soft); }
   }
   function dedupeSessions(st) {
     if (!Array.isArray(st.sessions)) return 0;
-    const timed = st.sessions.map((s) => ({ s, t: s && s.analysis && s.analysis.start ? Date.parse(s.analysis.start) : NaN }))
+    const start = (s) => (s && s.analysis && s.analysis.start) || (s && s.fileStart) || null;
+    const timed = st.sessions.map((s) => ({ s, t: start(s) ? Date.parse(start(s)) : NaN }))
       .filter((x) => isFinite(x.t)).sort((p, q) => p.t - q.t);
     const drop = new Set();
     for (let i = 0; i < timed.length; i++) {
@@ -2397,6 +2566,38 @@ table.plan tr.editor td { background: var(--brand-soft); }
     return d;
   }
 
+  // Plik analiz: { version: 1, analyses: { <id treningu>: analiza } }; te same zabezpieczenia co dane główne
+  function normalizeAn(d) {
+    if (!isObj(d) || !isObj(d.analyses)) return null;
+    const c = clean(d.analyses, 1), out = {};
+    Object.keys(c).forEach((id) => {
+      const a = c[id];
+      if (!ID.test(id) || !isObj(a)) return;
+      if (!Array.isArray(a.flags)) a.flags = [];
+      out[id] = a;
+    });
+    return { version: 1, analyses: out };
+  }
+  // Podział stanu: plik główny bez analiz (w treningu zostaje tylko czas startu z pliku do wykrywania duplikatów)
+  function split(st) {
+    const analyses = {};
+    const main = Object.assign({}, st);
+    main.sessions = (st.sessions || []).map((s) => {
+      if (!s || !s.analysis) return s;
+      const c = Object.assign({}, s);
+      analyses[String(s.id)] = s.analysis;
+      if (s.analysis.start && !c.fileStart) c.fileStart = s.analysis.start;
+      delete c.analysis;
+      return c;
+    });
+    return { main, analyses };
+  }
+  function join(main, analyses) {
+    const out = Object.assign({}, main);
+    out.sessions = (main.sessions || []).map((s) => (s && analyses && analyses[String(s.id)] ? Object.assign({}, s, { analysis: analyses[String(s.id)] }) : s));
+    return out;
+  }
+
   // ---------- Dysk Google (REST, token z logowania Google w przeglądarce) ----------
   function syncError(code, msg, status) { const e = new Error(msg); e.code = code; e.status = status; return e; }
   function byteLen(text) { return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(text).length : unescape(encodeURIComponent(text)).length; }
@@ -2423,8 +2624,8 @@ table.plan tr.editor td { background: var(--brand-soft); }
     }
     // Plik danych: wszystkie pliki o tej nazwie utworzone przez aplikację. Główny = najstarszy,
     // więc każde urządzenie wybierze ten sam; pozostałe (dwa urządzenia utworzyły plik naraz) scalam i usuwam.
-    async function locate(hintId) {
-      const q = encodeURIComponent(`name='${FILE_NAME}' and trashed=false`);
+    async function locate(hintId, name) {
+      const q = encodeURIComponent(`name='${name || FILE_NAME}' and trashed=false`);
       const r = await call(`${API}?q=${q}&spaces=drive&fields=files(id,createdTime)&pageSize=20`);
       const files = r ? ((await r.json()).files || []) : [];
       files.sort((a, b) => (String(a.createdTime) < String(b.createdTime) ? -1 : String(a.createdTime) > String(b.createdTime) ? 1 : String(a.id) < String(b.id) ? -1 : 1));
@@ -2441,24 +2642,26 @@ table.plan tr.editor td { background: var(--brand-soft); }
       const j = await r.json();
       return j && j.version != null ? String(j.version) : null;
     }
-    async function download(id) {
+    async function download(id, norm) {
       const r = await call(`${API}/${encodeURIComponent(id)}?alt=media`);
       if (!r) return null;
       const text = await r.text();
       let d;
       try { d = JSON.parse(text); } catch (e) { throw syncError('bad', 'Plik SKADRA na Dysku jest uszkodzony. Nic nie nadpisałem.'); }
-      const n = normalize(d);
+      const n = (norm || normalize)(d);
       if (!n) throw syncError('bad', 'Plik SKADRA na Dysku nie zawiera danych aplikacji. Nic nie nadpisałem.');
       return n;
     }
     const META = { name: FILE_NAME, mimeType: 'application/json', description: 'Dane aplikacji SKADRA. Nie edytuj ręcznie.' };
+    const META_AN = { name: AN_FILE, mimeType: 'application/json', description: 'Analizy treningów aplikacji SKADRA. Nie edytuj ręcznie.' };
     // zwraca { id, version }: numer wersji po zapisie pozwala następnym razem nie pobierać pliku, jeśli nikt go nie zmienił
     const idv = (j, id) => ({ id: (j && j.id) || id, version: j && j.version != null ? String(j.version) : null });
-    async function upload(id, text) {
+    async function upload(id, text, name) {
+      const meta = name === AN_FILE ? META_AN : META;
       const big = byteLen(text) > SIMPLE_MAX;
       if (big) {
         const start = await call(id ? `${UP}/${encodeURIComponent(id)}?uploadType=resumable&fields=id,version` : `${UP}?uploadType=resumable&fields=id,version`, {
-          method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/json' }, body: JSON.stringify(id ? {} : META)
+          method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/json' }, body: JSON.stringify(id ? {} : meta)
         });
         const loc = start && start.headers.get('Location');
         if (!loc) throw syncError('http', 'Dysk Google nie przyjął dużego pliku. Spróbuj później.');
@@ -2467,11 +2670,11 @@ table.plan tr.editor td { background: var(--brand-soft); }
       }
       if (id) {
         const r = await call(`${UP}/${encodeURIComponent(id)}?uploadType=media&fields=id,version`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: text });
-        if (!r) return upload(null, text); // plik usunięty w międzyczasie: tworzę nowy
+        if (!r) return upload(null, text, name); // plik usunięty w międzyczasie: tworzę nowy
         return idv(await r.json(), id);
       }
       const bnd = 'skadra' + Math.random().toString(36).slice(2);
-      const body = `--${bnd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(META)}\r\n--${bnd}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${bnd}--`;
+      const body = `--${bnd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bnd}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${bnd}--`;
       const r = await call(`${UP}?uploadType=multipart&fields=id,version`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${bnd}` }, body });
       return idv(await r.json(), null);
     }
@@ -2501,29 +2704,93 @@ table.plan tr.editor td { background: var(--brand-soft); }
       const o = await dr.download(x).catch(() => null);
       if (o) remote = remote ? merge3(null, remote, o).state : o;
     }
-    return { loc, remote, version, cached: same };
+    // wersje do 0.7 trzymały analizy w pliku głównym: przenoszę je do pliku analiz
+    let inline = {}, hadInline = false;
+    if (remote) { const sp = split(remote); inline = sp.analyses; hadInline = Object.keys(inline).length > 0; remote = sp.main; }
+    return { loc, remote, version, cached: same, inline, hadInline };
   }
   // Drive API v3 nie ma zapisu warunkowego, więc przed zapisem sprawdzam numer wersji pliku.
   // Zmienił się = inne urządzenie zapisało w międzyczasie: pobieram jeszcze raz i scalam od nowa.
   async function syncOnce(dr, base, local, hintId, cache) {
     for (let attempt = 0; attempt < 4; attempt++) {
-      const { loc, remote, version, cached } = await pull(dr, hintId, attempt ? null : cache);
+      const { loc, remote, version, cached, inline, hadInline } = await pull(dr, hintId, attempt ? null : cache);
       // baza dotyczy pliku, z którym urządzenie synchronizowało się ostatnio; inny plik = tylko suma, bez usuwania
       const useBase = !hintId || loc.id === hintId ? base : null;
       const res = remote ? merge3(useBase, local, remote) : merge3(null, local, {});
       let fileId = loc.id, uploaded = false, newCache = loc.id && version != null && remote ? { id: loc.id, version, state: clone(remote) } : null;
-      if (!remote || loc.extras.length || hv(res.state) !== hv(remote)) {
+      if (!remote || hadInline || loc.extras.length || hv(res.state) !== hv(remote)) {
         if (loc.id && version != null && (await dr.version(loc.id)) !== version) continue;
         const up = await dr.upload(loc.id, JSON.stringify(res.state)); uploaded = true; fileId = up.id;
         newCache = up.version != null ? { id: up.id, version: up.version, state: clone(res.state) } : null;
       }
       for (const x of loc.extras) await dr.trash(x).catch(() => null);
-      return { state: res.state, base: snapshot(res.state), fileId, stats: res.stats, uploaded, attempts: attempt + 1, cache: newCache, cached };
+      return { state: res.state, base: snapshot(res.state), fileId, stats: res.stats, uploaded, attempts: attempt + 1, cache: newCache, cached, inline };
     }
     throw syncError('busy', 'Inne urządzenie właśnie zapisuje dane na Dysku. Spróbuj za chwilę.');
   }
 
-  return { VERSION, FILE_NAME, SCOPE, stable, hash, hv, snapshot, merge3, dedupeSessions, normalize, drive, pull, syncOnce, okDate };
+  // Plik analiz: suma z obu stron (ten sam trening = ta sama analiza; przy różnicy wygrywa Dysk, więc urządzenia się zbiegają),
+  // tylko dla treningów, które zostały w danych głównych. Pobieram go tylko, gdy zmienił się numer wersji.
+  async function syncAnalyses(dr, localAn, keep, hintId, cache) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const loc = await dr.locate(hintId, AN_FILE);
+      const version = loc.id ? await dr.version(loc.id) : null;
+      const same = !!(loc.id && cache && cache.id === loc.id && cache.version != null && cache.version === version && cache.state);
+      let remote = same ? clone(cache.state) : loc.id ? await dr.download(loc.id, normalizeAn) : null;
+      for (const x of loc.extras) {
+        const o = await dr.download(x, normalizeAn).catch(() => null);
+        if (o) remote = { version: 1, analyses: Object.assign({}, o.analyses, remote ? remote.analyses : {}) };
+      }
+      const ra = remote ? remote.analyses : {}, merged = {};
+      let fromRemote = 0;
+      keep.forEach((id) => {
+        if (ra[id]) { merged[id] = ra[id]; if (!localAn[id] || hv(localAn[id]) !== hv(ra[id])) fromRemote++; } else if (localAn[id]) merged[id] = localAn[id];
+      });
+      const doc = { version: 1, analyses: merged };
+      let fileId = loc.id, uploaded = false, newCache = loc.id && version != null && remote ? { id: loc.id, version, state: clone(remote) } : null;
+      if (!remote || loc.extras.length || hv(doc) !== hv(remote)) {
+        if (!remote && !Object.keys(merged).length) return { analyses: merged, fileId: null, uploaded: false, cache: null, fromRemote: 0 };
+        if (loc.id && version != null && (await dr.version(loc.id)) !== version) continue;
+        const up = await dr.upload(loc.id, JSON.stringify(doc), AN_FILE); uploaded = true; fileId = up.id;
+        newCache = up.version != null ? { id: up.id, version: up.version, state: clone(doc) } : null;
+      }
+      for (const x of loc.extras) await dr.trash(x).catch(() => null);
+      return { analyses: merged, fileId, uploaded, cache: newCache, fromRemote };
+    }
+    throw syncError('busy', 'Inne urządzenie właśnie zapisuje dane na Dysku. Spróbuj za chwilę.');
+  }
+  // Pełna synchronizacja: plik główny (mały, przy każdej zmianie), potem plik analiz (tylko gdy coś się w nim zmieniło).
+  // hint: { main, an } id plików, cache: { main, an }. Wynik ma dane połączone z analizami.
+  async function syncAll(dr, base, local, hint, cache) {
+    hint = hint || {}; cache = cache || {};
+    const sp = split(local);
+    const m = await syncOnce(dr, base, sp.main, hint.main || null, cache.main || null);
+    const keep = m.state.sessions.map((s) => String(s.id));
+    const a = await syncAnalyses(dr, Object.assign({}, m.inline || {}, sp.analyses), keep, hint.an || null, cache.an || null);
+    const stats = Object.assign({}, m.stats, { fromRemote: m.stats.fromRemote + a.fromRemote });
+    return { state: join(m.state, a.analyses), base: m.base, fileId: m.fileId, anId: a.fileId, stats, uploaded: m.uploaded || a.uploaded, cache: { main: m.cache, an: a.cache } };
+  }
+  // Wczytanie z konta na nowym urządzeniu: plik główny i analizy
+  async function pullAll(dr, hint) {
+    hint = hint || {};
+    const p = await pull(dr, hint.main || null, null);
+    const la = await dr.locate(hint.an || null, AN_FILE);
+    const av = la.id ? await dr.version(la.id) : null;
+    const an = la.id ? await dr.download(la.id, normalizeAn) : null;
+    const all = Object.assign({}, p.inline, an ? an.analyses : {});
+    const state = p.remote ? join(p.remote, all) : null;
+    return { state, main: p.remote, ids: { main: p.loc.id || null, an: la.id || null }, cache: { main: p.loc.id && p.version != null && p.remote && !p.hadInline ? { id: p.loc.id, version: p.version, state: clone(p.remote) } : null, an: la.id && av != null && an ? { id: la.id, version: av, state: clone(an) } : null } };
+  }
+  // Usunięcie danych z konta: oba pliki (i ewentualne duplikaty) do kosza
+  async function trashAll(dr, hint) {
+    hint = hint || {};
+    for (const [h, name] of [[hint.main, FILE_NAME], [hint.an, AN_FILE]]) {
+      const loc = await dr.locate(h || null, name);
+      for (const id of [loc.id].concat(loc.extras)) if (id) await dr.trash(id);
+    }
+  }
+
+  return { VERSION, FILE_NAME, AN_FILE, SCOPE, stable, hash, hv, snapshot, merge3, dedupeSessions, normalize, normalizeAn, split, join, drive, pull, pullAll, syncOnce, syncAll, trashAll, okDate };
 });
 
 </script>
@@ -2551,7 +2818,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
   const CONTEXT = [['alkohol', 'alkohol wczoraj'], ['infekcja', 'początek infekcji'], ['podróż', 'podróż, zmiana strefy czasowej']];
   let S = null, brokenData = false, storageOk = true, tab = 'dzis', ctx = {}, pendingConfirm = null, importData = null;
   let fullPlanOpen = false, fileQueue = [], fileDraft = null, viewAnalysisId = null, manualOpen = false, trenerOpen = false, trenerTopic = null, planEdit = null, importNote = null, busy = false, installEvt = null;
-  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync';
+  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync', APP_VER = '0.8', APP_CODE = '4019a9e';
   const driveOn = () => !!SY && /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(GCID);
   let meta = { on: false }, gTok = null, gExp = 0, gClient = null, gWait = null, gisP = null, loginBusy = false, autoHold = 0, updateReady = false;
   let remoteCache = null, syncing = false, syncAgain = false, syncTimer = null, verifyTimer = null, syncedRun = false, saveCount = 0, syncErr = null, manualSync = false;
@@ -2576,21 +2843,76 @@ table.plan tr.editor td { background: var(--brand-soft); }
     const s = U.parseTime(String(t).trim()); return s > 0 ? s : null;
   }
 
-  // ---------- zapis ----------
-  function load() {
-    let raw = null;
-    try { raw = localStorage.getItem(KEY); } catch (e) { storageOk = false; return null; }
-    if (!raw) return null;
-    let d = null;
-    try { d = SY.normalize(JSON.parse(raw)); } catch (e) { d = null; }
-    if (!d) { try { localStorage.setItem(KEY + '.uszkodzone', raw); localStorage.removeItem(KEY); } catch (e) { /* zostaje jak jest */ } brokenData = true; }
+  // ---------- zapis: IndexedDB (setki MB), localStorage tylko jako zapas, gdy IndexedDB zawiedzie ----------
+  const DB_NAME = 'skadra', DB_STORE = 'dane';
+  let dbP = null, writeChain = Promise.resolve(), idbOk = true, usage = null;
+  function idb() {
+    if (dbP) return dbP;
+    dbP = new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error('brak IndexedDB')); return; }
+      let rq;
+      try { rq = indexedDB.open(DB_NAME, 1); } catch (e) { rej(e); return; }
+      rq.onupgradeneeded = () => { if (!rq.result.objectStoreNames.contains(DB_STORE)) rq.result.createObjectStore(DB_STORE); };
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = () => rej(rq.error || new Error('IndexedDB'));
+      rq.onblocked = () => rej(new Error('IndexedDB zablokowana'));
+    });
+    dbP.catch(() => { dbP = null; });
+    return dbP;
+  }
+  function idbDo(mode, fn) {
+    return idb().then((db) => new Promise((res, rej) => {
+      const tx = db.transaction(DB_STORE, mode), rq = fn(tx.objectStore(DB_STORE));
+      tx.oncomplete = () => res(rq ? rq.result : undefined);
+      tx.onerror = () => rej(tx.error || new Error('IndexedDB'));
+      tx.onabort = () => rej(tx.error || new Error('IndexedDB: przerwany zapis'));
+    }));
+  }
+  const idbGet = (k) => idbDo('readonly', (st) => st.get(k));
+  const idbPut = (k, v) => idbDo('readwrite', (st) => st.put(v, k));
+  const idbDel = (k) => idbDo('readwrite', (st) => st.delete(k));
+  // Wczytanie: najpierw localStorage (dane z wersji do 0.7 albo zapas po błędzie IndexedDB, więc nowsze), potem IndexedDB.
+  async function loadState() {
+    let raw = null, d = null, fromIdb = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+    try { fromIdb = await idbGet('state'); } catch (e) { idbOk = false; }
+    if (raw) {
+      try { d = SY.normalize(JSON.parse(raw)); } catch (e) { d = null; }
+      if (!d) { try { localStorage.setItem(KEY + '.uszkodzone', raw); localStorage.removeItem(KEY); } catch (e) { /* zostaje jak jest */ } brokenData = true; }
+      else if (idbOk) {
+        try { await idbPut('state', d); localStorage.removeItem(KEY); } catch (e) { idbOk = false; } // przeniesione do IndexedDB
+      }
+    }
+    if (!d && fromIdb) {
+      d = SY.normalize(fromIdb);
+      if (!d) { brokenData = true; try { await idbPut('state.uszkodzone', fromIdb); await idbDel('state'); } catch (e) { /* zostaje */ } }
+    }
     return d;
   }
-  // localStorage mieści zwykle ok. 5 MB na stronę; długie analizy z zegarka zajmują najwięcej
-  const STORE_MAX = 5 * 1024 * 1024;
-  let storeBytes = 0;
-  function saveLocal() { try { const t = JSON.stringify(S); storeBytes = t.length; localStorage.setItem(KEY, t); storageOk = true; } catch (e) { storageOk = false; } }
-  const storePct = () => Math.round((storeBytes / STORE_MAX) * 100);
+  function saveLocal() {
+    const snap = S;
+    writeChain = writeChain.then(() => {
+      if (!snap) return idbDel('state');
+      return idbPut('state', snap).then(() => { storageOk = true; idbOk = true; try { localStorage.removeItem(KEY); } catch (e) { /* nic */ } });
+    }).catch(() => {
+      idbOk = false;
+      try { if (snap) localStorage.setItem(KEY, JSON.stringify(snap)); storageOk = true; } catch (e) { storageOk = false; render(); }
+    }).then(measureStorage);
+    return writeChain;
+  }
+  // zajętość pamięci strony (Storage API); bez niego brak liczby
+  function measureStorage() {
+    if (!navigator.storage || !navigator.storage.estimate) return;
+    return navigator.storage.estimate().then((e) => { usage = e && e.quota ? { used: e.usage || 0, quota: e.quota } : null; }, () => { usage = null; });
+  }
+  const storePct = () => (usage ? Math.round((usage.used / usage.quota) * 100) : 0);
+  const mb = (b) => (b >= 1073741824 ? dec(b / 1073741824, 1) + ' GB' : dec(b / 1048576, 1) + ' MB');
+  // pamięć trwała: przeglądarka nie usunie danych przy braku miejsca; prośba przy zapisie ważnych danych, najwyżej raz na 30 dni
+  function askPersist() {
+    if (!navigator.storage || !navigator.storage.persist || (meta.persistAsked && Date.now() - meta.persistAsked < 30 * 864e5)) return;
+    meta.persistAsked = Date.now(); saveMeta();
+    navigator.storage.persist().then((ok) => { meta.persisted = !!ok; saveMeta(); }, () => { /* bez zmian */ });
+  }
   function save() {
     saveLocal(); saveCount++;
     if (signedIn() && S) { if (!meta.dirty) { meta.dirty = true; saveMeta(); } scheduleSync(3000); }
@@ -2689,12 +3011,12 @@ table.plan tr.editor td { background: var(--brand-soft); }
     const start = saveCount, snap = JSON.parse(JSON.stringify(S));
     let got = 0;
     try {
-      const r = await SY.syncOnce(driveClient(), meta.base || null, snap, meta.fileId || null, remoteCache);
+      const r = await SY.syncAll(driveClient(), meta.base || null, snap, { main: meta.fileId || null, an: meta.anId || null }, remoteCache);
       remoteCache = r.cache || null;
       got = r.stats.fromRemote + r.stats.duplicates;
       if (saveCount !== start) { S = SY.merge3(SY.snapshot(snap), S, r.state).state; syncAgain = true; } else S = r.state;
       normalizeState(); saveLocal();
-      Object.assign(meta, { fileId: r.fileId, base: r.base, lastSync: Date.now(), dirty: saveCount !== start });
+      Object.assign(meta, { fileId: r.fileId, anId: r.anId, base: r.base, lastSync: Date.now(), dirty: saveCount !== start });
       syncedRun = true;
       // Dysk nie ma zapisu warunkowego: dwa urządzenia zapisujące w tej samej chwili mogą się nadpisać.
       // Po każdym zapisie sprawdzam plik jeszcze raz po kilku sekundach; brakujące wpisy wracają (scalanie bez śladu usunięcia).
@@ -2714,12 +3036,12 @@ table.plan tr.editor td { background: var(--brand-soft); }
   async function loadFromDrive() {
     syncing = true; syncErr = null; updateSyncUi();
     try {
-      const p = await SY.pull(driveClient(), meta.fileId || null);
-      meta.fileId = p.loc.id || null;
-      if (p.remote) {
-        remoteCache = p.version != null ? { id: p.loc.id, version: p.version, state: JSON.parse(JSON.stringify(p.remote)) } : null;
-        S = p.remote; normalizeState(); saveLocal();
-        Object.assign(meta, { base: SY.snapshot(S), lastSync: Date.now(), dirty: false });
+      const p = await SY.pullAll(driveClient(), { main: meta.fileId || null, an: meta.anId || null });
+      meta.fileId = p.ids.main; meta.anId = p.ids.an;
+      if (p.state) {
+        remoteCache = p.cache;
+        S = p.state; normalizeState(); saveLocal();
+        Object.assign(meta, { base: SY.snapshot(p.main), lastSync: Date.now(), dirty: false });
         tab = 'dzis'; toast('Dane wczytane z Twojego konta');
       }
       syncedRun = true;
@@ -2747,7 +3069,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
   }
   // Pierwsze dotknięcie przycisku po otwarciu aplikacji (i po wygaśnięciu tokenu) loguje w tle i synchronizuje.
   // Pomijam dotknięcia, które same potrzebują „gestu” przeglądarki (wybór pliku, instalacja, kopiowanie) i przyciski logowania.
-  const AUTO_SKIP = 'input, select, textarea, label, a[href], [data-act="install"], [data-act="trener-copy"], [data-act="login"], [data-act="sync"], [data-act="logout-go"], [data-act="logout-force"], [data-act="delete-account-go"], [data-act="export"]';
+  const AUTO_SKIP = 'input, select, textarea, label, a[href], [data-act="install"], [data-act="trener-copy"], [data-act="login"], [data-act="sync"], [data-act="logout-go"], [data-act="logout-force"], [data-act="delete-account-go"], [data-act="export"], [data-act="update"], [data-act="update-later"], [data-act="reload"]';
   function autoSignIn(ev) {
     if (!signedIn() || tokenOk() || gWait || loginBusy || syncing || Date.now() < autoHold || !gis()) return;
     const t = ev.target;
@@ -2768,6 +3090,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     const t = gTok, o = gis();
     if (t && o && o.revoke) { try { o.revoke(t, () => {}); } catch (e) { /* zgoda wygaśnie sama */ } }
     try { localStorage.removeItem(KEY); } catch (e) { /* brak zapisu */ }
+    writeChain = writeChain.then(() => idbDel('state')).catch(() => { /* nic do usunięcia */ });
     meta = { on: false }; saveMeta(); gTok = null; gClient = null; syncErr = null; syncedRun = false; clearTimeout(syncTimer); clearTimeout(verifyTimer); verifySteps = []; remoteCache = null;
     S = null; pendingConfirm = null; tab = 'dzis'; viewAnalysisId = null; fileDraft = null; fileQueue = []; manualOpen = false; planEdit = null; trenerOpen = false;
   }
@@ -2788,8 +3111,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     try {
       if (!tokenOk()) await signIn();
       loginBusy = false; syncing = true; updateSyncUi();
-      const dr = driveClient(), loc = await dr.locate(meta.fileId || null);
-      for (const id of [loc.id].concat(loc.extras)) if (id) await dr.trash(id);
+      await SY.trashAll(driveClient(), { main: meta.fileId || null, an: meta.anId || null });
       syncing = false; clearDevice(); render(); toast('Dane usunięte z konta. Plik jest w koszu na Dysku Google.', 5000);
     } catch (e) { loginBusy = false; syncing = false; syncErr = e.message; render(); }
   }
@@ -2828,7 +3150,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     return `<section class="card" data-sync-card><h2>Konto</h2>
       <div class="acct"><span class="avatar" aria-hidden="true">${initial(a)}</span><div class="who">${a.name ? `<b>${esc(a.name)}</b>` : ''}<span>${a.email ? esc(a.email) : 'Konto Google'}</span></div></div>
       <p class="${st.warn ? 'notice warn' : 'hint'}" role="status">${esc(st.text)}</p>
-      <p class="hint">Dane są w pliku ${SY.FILE_NAME} na Twoim Dysku Google i w tej przeglądarce. Każda zmiana zapisuje się sama. Aplikacja widzi tylko ten jeden plik.</p>
+      <p class="hint">Dane są w plikach ${SY.FILE_NAME} i ${SY.AN_FILE} na Twoim Dysku Google i w tej przeglądarce. Każda zmiana zapisuje się sama. Aplikacja widzi tylko pliki, które sama utworzyła.</p>
       ${confirm}
       <div class="row"><button class="btn ghost" data-act="sync" ${st.busy ? 'disabled' : ''}>Synchronizuj teraz</button>${pendingConfirm === 'logout' || pendingConfirm === 'logout-force' ? '' : '<button class="btn ghost" data-act="ask" data-what="logout">Wyloguj</button>'}</div></section>`;
   }
@@ -2944,6 +3266,28 @@ table.plan tr.editor td { background: var(--brand-soft); }
       if (rest) return { sys, zones: E.zones.hrZones('hrr', { hrmax: pc.hrmax, hrrest: rest }), rest };
     }
     return { sys: 'hrmax', zones: E.zones.hrZones('hrmax', { hrmax: pc.hrmax }), fallback: sys !== 'hrmax' };
+  }
+  // Cel stref (praktyka trenerska: 5 stref od tętna maks. albo rezerwy; 7 stref Friela od LTHR)
+  const ZONE_USE = { Z1: 'regeneracja, rozgrzewka', Z2: 'wytrzymałość tlenowa: bieg łatwy i długi', Z3: 'tempo, umiarkowanie ciężko', Z4: 'próg mleczanowy', Z5: 'VO2max, krótkie interwały', Z5a: 'tuż nad progiem', Z5b: 'VO2max, interwały', Z5c: 'beztlenowo, sprinty' };
+  const hiFirst = (zones) => zones.slice().reverse(); // skala od dołu: wolniej i łatwiej na dole, intensywniej w górę
+  const bpm = (z) => (z.lo == null ? 'poniżej ' + (z.hi + 1) : z.hi == null ? 'od ' + z.lo : z.lo + '–' + z.hi) + ' ud/min';
+  function zoneTime28() {
+    const from = U.addDays(ctx.t, -27), tot = {};
+    S.sessions.filter((x) => inRange(x.date, from, ctx.t) && !x.hrIgnored && x.analysis && x.analysis.hrZones && Array.isArray(x.analysis.hrZones.zones)).forEach((x) => x.analysis.hrZones.zones.forEach((z) => { tot[z.zone] = (tot[z.zone] || 0) + (Number(z.sec) || 0); }));
+    const sum = Object.values(tot).reduce((a, b) => a + b, 0);
+    return sum >= 1800 ? { tot, sum } : null; // co najmniej 30 min z tętnem
+  }
+  function zoneLadder() {
+    const zs = ctx.zones.zones, lo = zs[0].lo != null ? zs[0].lo : zs[0].hi - 20, hi = zs[zs.length - 1].hi != null ? zs[zs.length - 1].hi : zs[zs.length - 1].lo + 12;
+    const span = Math.max(1, hi - lo), t28 = zoneTime28();
+    const rows = hiFirst(zs).map((z, i) => {
+      const a = z.lo != null ? z.lo : lo, b = z.hi != null ? z.hi : hi, h = Math.max(30, Math.round(((b - a + 1) / span) * 220));
+      const pct = t28 ? Math.round(((t28.tot[z.zone] || 0) / t28.sum) * 100) : null;
+      return `<div class="zl" style="min-height:${h}px"><span class="zn z${zs.length - i}">${esc(z.zone)}</span><span class="zr"><b>${bpm(z)}</b><span>${esc(ZONE_USE[z.zone] || '')}</span></span>${pct != null ? `<span class="zp" title="Udział czasu z 28 dni">${pct}%</span>` : ''}</div>`;
+    }).join('');
+    const easy = t28 ? Math.round((((t28.tot.Z1 || 0) + (t28.tot.Z2 || 0)) / t28.sum) * 100) : null;
+    return `<div class="ladder" role="img" aria-label="Strefy tętna od najwyższej do najniższej">${rows}</div>
+      ${t28 ? `<p class="hint" style="margin-top:8px">Procenty: udział czasu w strefach z 28 dni (${Math.round(t28.sum / 60)} min z tętnem). Z1–Z2: ${easy}%. Biegacze wytrzymałościowi większość czasu, ok. 80%, trenują nisko (Seiler 2010; Stöggl i Sperlich 2015).</p>` : '<p class="hint" style="margin-top:8px">Udział czasu w strefach pokażę po treningach z pliku z tętnem (co najmniej 30 min w 28 dni).</p>'}`;
   }
   function zoneText(name) {
     const z = ctx.zones && ctx.zones.zones.find((x) => x.zone === name);
@@ -3231,6 +3575,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     return `<section class="card"><div class="kicker">Przed treningiem</div><div class="verdict"><div class="dot" style="background:${COLOR[color]}" title="${color}"></div><div>
       <div class="head">${esc(d.label)}</div></div></div>
       <div class="session"><b>${esc(wo.title)}</b>${wo.meta ? ` <span class="dm">${esc(wo.meta)}</span>` : ''}${workoutHtml(wo)}</div>
+      ${ctx.planned.display.type !== 'wolne' && !S.sessions.some((x) => x.date === ctx.t) ? noteHtml(coachNote({ date: ctx.t, s: ctx.planned.display, days: 0 })) : ''}
       ${tipsHtml(tips)}
       ${notes.map((n) => `<p class="notice warn">${esc(n[0].toUpperCase() + n.slice(1))}.</p>`).join('')}
       <details class="why"><summary>Dlaczego taka decyzja?</summary>${why.map((w) => `<p class="reason">${esc(w)}</p>`).join('')}${d.action !== 'KEEP' && ctx.planned.display.type !== 'wolne' ? `<p class="reason">W planie było: ${esc(planDesc.title)}.</p>` : ''}</details>
@@ -3291,6 +3636,56 @@ table.plan tr.editor td { background: var(--brand-soft); }
       recoveryNeed: lastHard && ctx.pc.recoveryDays ? ctx.pc.recoveryDays[lastHard.type] : null
     };
   }
+  // ---------- najbliższy trening i notatka trenera ----------
+  const DAY_ACC = { pn: 'poniedziałek', wt: 'wtorek', 'śr': 'środę', cz: 'czwartek', pt: 'piątek', sb: 'sobotę', nd: 'niedzielę' };
+  let projCache = null;
+  function projCached() { if (!projCache || projCache.key !== ctx) { let w = []; try { w = projection(); } catch (e) { w = []; } projCache = { key: ctx, weeks: w }; } return projCache.weeks; }
+  function sessionOn(d) {
+    const mon = mondayOf(d);
+    let w = null;
+    if (ctx.plan && mon === ctx.plan.mon) w = ctx.plan;
+    else if (S.weekPlans[mon] && S.weekPlans[mon].sessions) w = S.weekPlans[mon];
+    else w = projCached().find((x) => x.mon === mon) || null;
+    if (!w || !w.sessions) return null;
+    return w.sessions.find((x) => (x.date ? x.date === d : x.day === dow(d))) || null;
+  }
+  const whenOf = (d, days) => (days === 0 ? 'dziś' : days === 1 ? 'jutro' : `${DAY_ACC[dow(d)]} ${ddmm(d)}`);
+  function upcomingSession() {
+    const doneToday = S.sessions.some((x) => x.date === ctx.t);
+    for (let i = 0; i < 14; i++) {
+      const d = U.addDays(ctx.t, i);
+      if (i === 0 && doneToday) continue;
+      const s = sessionOn(d);
+      if (s && s.type !== 'wolne') return { date: d, s, days: i };
+    }
+    return null;
+  }
+  function coachNote(up) {
+    if (!up) return null;
+    const isToday = up.days === 0;
+    const before = S.sessions.filter((x) => U.dayNum(x.date) < U.dayNum(up.date) && U.dayNum(up.date) - U.dayNum(x.date) <= 14).sort(byDate);
+    const lastHard = before.filter((x) => HARD_T.includes(x.type)).pop();
+    const nx = sessionOn(U.addDays(up.date, 1)), goal = S.profile.goal;
+    const raceDays = goal ? U.dayNum(goal.date) - U.dayNum(up.date) : null;
+    return CO.sessionNote({
+      when: whenOf(up.date, up.days), isToday, planned: up.s, title: workout(up.s).title,
+      morning: isToday ? ctx.morning : null, ready: isToday ? ctx.ready : null, decision: isToday ? ctx.decision : null,
+      sleepNormH: ctx.learner ? ctx.learner.applied.sleepNormH : null, status: ctx.status.status, ratio: ctx.metrics.ratio,
+      daysSinceHard: lastHard ? U.dayNum(up.date) - U.dayNum(lastHard.date) : null, recoveryNeed: lastHard && ctx.pc.recoveryDays ? ctx.pc.recoveryDays[lastHard.type] : null,
+      next: nx && nx.type !== 'wolne' ? { type: nx.type, when: isToday ? 'jutro' : 'dzień później', days: 1 } : null,
+      race: raceDays != null && raceDays >= 0 ? { name: distName(goal.distKm), days: raceDays } : null, hrBroken: !!S.profile.hrBroken
+    });
+  }
+  function noteHtml(n) {
+    if (!n || !n.lines.length) return '';
+    return `<div class="coachnote"><div class="cn-h">Od trenera</div><p>${esc(n.lines.join(' '))}</p>${n.srcs.length ? `<details><summary>Źródła</summary>${n.srcs.map((x) => `<p class="src">${esc(x)}</p>`).join('')}</details>` : ''}</div>`;
+  }
+  function cardNext() {
+    const up = upcomingSession();
+    if (!up || up.days === 0) return '';
+    const wo = workout(up.s);
+    return `<section class="card"><div class="kicker">Najbliższy trening</div><h2>${esc(cap(whenOf(up.date, up.days)))}: ${esc(wo.title)}${wo.meta ? ` <span class="dm">${esc(wo.meta)}</span>` : ''}</h2>${workoutHtml(wo)}${noteHtml(coachNote(up))}</section>`;
+  }
   function postTips(s) {
     const others = S.sessions.filter((x) => x.id !== s.id).map((x) => ({ date: x.date, km: x.km }));
     const lr = s.km ? E.load.longRunCheck(others, s.date, s.km) : null;
@@ -3325,12 +3720,15 @@ table.plan tr.editor td { background: var(--brand-soft); }
   };
   function viewTrener() {
     const ex = (TRENER_EX[trenerTopic] || []).concat(['Co jeść przed długim biegiem?']);
-    return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Zapytaj trenera"><div class="sheet-in">
-      <div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Zapytaj trenera</h2><button class="btn ghost small" data-act="trener-close">Zamknij</button></div>
-      <p class="hint" style="margin-top:8px">Twoje pytanie skopiuje się razem z danymi: profil, sen, samopoczucie, treningi z analizą, plan i zasady aplikacji. Wklej je do dowolnego czatu z AI. Bez współrzędnych GPS.</p>
-      <textarea id="trener-q" rows="3" placeholder="Wpisz pytanie o bieganie, trening, regenerację"></textarea>
+    // Odpowiedź daje czat AI poza aplikacją (bez serwera i bez klucza). Ścieżka ma być oczywista: pytanie, wybór czatu, wysłanie.
+    return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="trener-h"><div class="sheet-in">
+      <div class="row" style="margin-top:0;justify-content:space-between"><h2 id="trener-h" style="margin:0">Zapytaj trenera AI</h2><button class="btn ghost small" data-act="trener-close">Zamknij</button></div>
+      <p class="hint" style="margin-top:8px">Odpowiedź dostaniesz w czacie AI, np. ChatGPT albo Gemini. Aplikacja dołączy do pytania Twoje dane: profil, sen, samopoczucie, treningi z analizą i plan (bez współrzędnych GPS).</p>
+      <ol class="how"><li>Wpisz pytanie albo wybierz przykład.</li><li>Dotknij czat: pytanie z danymi skopiuje się i czat się otworzy.</li><li>W czacie wyślij pytanie. Jeśli pole jest puste, przytrzymaj je i wybierz „Wklej”.</li></ol>
+      <label for="trener-q" class="sr">Twoje pytanie</label><textarea id="trener-q" rows="3" placeholder="Np. czy mróz zmienia tętno na biegu?"></textarea>
       <div class="checks" style="margin-top:8px">${ex.map((q) => `<button type="button" class="chip" data-act="trener-ex">${esc(q)}</button>`).join('')}</div>
-      <div class="row"><button class="btn" data-act="trener-copy">Kopiuj pytanie z danymi</button></div></div></div>`;
+      <div class="row"><button class="btn" data-act="trener-go" data-ai="chatgpt">Kopiuj i otwórz ChatGPT</button><button class="btn ghost" data-act="trener-go" data-ai="gemini">Kopiuj i otwórz Gemini</button><button class="btn ghost" data-act="trener-copy">Tylko kopiuj</button></div>
+      <p class="notice ok" id="trener-done" role="status" hidden></p></div></div>`;
   }
   function aiContext(question) {
     const p = S.profile, P = ctx.fit && ctx.fit.paces, d = ctx.decision, r = ctx.ready, f = (x) => U.fmtPace(x);
@@ -3387,7 +3785,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     const pre = ctx.morning ? viewVerdict() : viewMorning();
     const plN = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many);
     const note = importNote ? `<section class="card notice"><b>Import ze Stravy:</b> ${importNote.added} ${plN(importNote.added, 'bieg', 'biegi', 'biegów')} z ostatnich 90 dni${importNote.dup ? `, pominięte jako już zapisane: ${importNote.dup}` : ''}. ${importNote.est ? `RPE w ${importNote.est} ${plN(importNote.est, 'treningu', 'treningach', 'treningach')} jest szacowane z rodzaju treningu (Strava go nie zapisała); popraw je w „Szczegóły” treningu, jeśli pamiętasz.` : 'RPE pochodzi ze Stravy.'} Rodzaj treningu rozpoznałem z danych; sprawdź go. <button class="btn ghost small" data-act="import-note-close">OK</button></section>` : '';
-    return syncBox() + note + (doneToday ? cardPost(last) + pre : pre + cardPost(last)) + cardWeek() + viewProposals() + viewRecent();
+    return syncBox() + note + (doneToday ? cardPost(last) + pre : pre + cardPost(last)) + cardNext() + cardWeek() + viewProposals() + viewRecent();
   }
 
   const PHASE_PL = { baza: 'baza (faza I)', budowa: 'jakość wczesna (faza II)', rozwoj: 'jakość przejściowa (faza III)', specyficzna: 'jakość końcowa (faza IV)', taper: 'taper' };
@@ -3402,7 +3800,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
       const head = `<div class="dh"><div><b>${DAY_NAME[d]} ${ddmm(date)}</b>${date === ctx.t ? ' <span class="pill">dziś</span>' : ''}</div>${editBtn}</div>`;
       let body;
       if (!s || s.type === 'wolne') body = `<div class="dt rest">Dzień wolny <span class="dm">odpoczynek albo spacer</span></div>`;
-      else { const wo = workout(s); body = `<div class="dt">${esc(wo.title)}${wo.meta ? ` <span class="dm">${esc(wo.meta)}</span>` : ''}</div>${workoutHtml(wo)}`; }
+      else { const wo = workout(s); body = `<div class="dt">${esc(wo.title)}${wo.meta ? ` <span class="dm">${esc(wo.meta)}</span>` : ''}</div>${workoutHtml(wo)}${planNote && planNote.date === date ? planNote.html : ''}`; }
       let editor = '';
       if (planEdit && planEdit.date === date && planEdit.mon === w.mon) {
         const free = WEEK.map((x) => U.addDays(w.mon, WEEK.indexOf(x))).filter((x) => x !== date && U.dayNum(x) >= U.dayNum(ctx.t));
@@ -3426,8 +3824,10 @@ table.plan tr.editor td { background: var(--brand-soft); }
     if (goal && U.dayNum(goal.date) < U.dayNum(nextMon)) return [];
     return E.plan.projectSeason({ fromMon: nextMon, planStartMon: mondayOf(S.created), startWeekKm: startKm, raceIso: goal ? goal.date : null, distKm: goal ? goal.distKm : null, days, longest30Km: Math.max(longestRun(U.addDays(ctx.t, -30), ctx.t) || 0, long ? long.km : 0) || p.longest30 || null, prevLongKm: long ? long.km : null, easySecKm: pp.easySecKm, mSecKm: pp.mSecKm, beginner: ctx.learner.prior.beginner, weeksNoGoal: 8 }, ctx.pc.config.plan).weeks;
   }
+  let planNote = null;
   function viewPlan() {
     const w = ctx.plan, P = ctx.fit && ctx.fit.paces, goal = activeGoal(w.mon);
+    const up = upcomingSession(); planNote = up ? { date: up.date, html: noteHtml(coachNote(up)) } : null;
     let html = `<section class="card"><h2>Plan tygodnia ${ddmm(w.mon)}–${ddmm(U.addDays(w.mon, 6))}</h2>
       <p class="hint">${esc(cap(PHASE_PL[w.phase] || w.phase))}, ${esc(WTYPE_PL[w.type] || w.type)}. Objętość ok. ${dec(w.weekKm)} km (${esc(w.why)}).${w.longWhy ? ` Długi bieg ograniczony: ${esc(w.longWhy)}.` : ''}</p>
       ${(w.warnings || []).map((x) => `<p class="notice warn">${esc(x)}</p>`).join('')}
@@ -3457,10 +3857,11 @@ table.plan tr.editor td { background: var(--brand-soft); }
         ${past.map((k) => { const pw = S.weekPlans[k]; if (!pw.sessions) return ''; const done = sumKm(k, U.addDays(k, 6)); return `<details class="wk"><summary>${ddmm(k)}–${ddmm(U.addDays(k, 6))} · plan ok. ${dec(pw.weekKm || 0)} km · zrobione ${dec(done)} km</summary>${weekTable(Object.assign({ mon: k }, pw), false)}</details>`; }).join('')}</details></section>`;
     }
     html += `<section class="card"><h2>Twoje tempa i strefy</h2>
-      ${P ? `<table><tbody><tr><th>Łatwe (E)</th><td>${U.fmtPace(P.E[0])}–${U.fmtPace(P.E[1])}/km</td></tr><tr><th>Maratońskie (M)</th><td>${U.fmtPace(P.M)}/km</td></tr><tr><th>Progowe (T)</th><td>${U.fmtPace(P.T)}/km</td></tr><tr><th>Interwały (I)</th><td>${U.fmtPace(P.I)}/km</td></tr>${P.R ? `<tr><th>Rytmy (R)</th><td>${U.fmtPace(P.R)}/km</td></tr>` : ''}</tbody></table>
+      ${P ? `<table><tbody>${P.R ? `<tr><th>Rytmy (R)</th><td>${U.fmtPace(P.R)}/km</td></tr>` : ''}<tr><th>Interwały (I)</th><td>${U.fmtPace(P.I)}/km</td></tr><tr><th>Progowe (T)</th><td>${U.fmtPace(P.T)}/km</td></tr><tr><th>Maratońskie (M)</th><td>${U.fmtPace(P.M)}/km</td></tr><tr><th>Łatwe (E)</th><td>${U.fmtPace(P.E[0])}–${U.fmtPace(P.E[1])}/km</td></tr></tbody></table>
+      <p class="hint">Od góry najszybsze, na dole najwolniejsze.</p>
       <p class="hint">Z formy VDOT ${dec(ctx.fit.vdot)} (${esc(distName(ctx.fit.from.distKm))} w ${U.fmtTime(ctx.fit.from.timeS)}). To przybliżenie, aplikacja skoryguje je po serii treningów.</p>` : `<p class="notice">${esc(ctx.fit.note)}</p>`}
       ${S.profile.hrBroken ? '<p class="hint">Czujnik tętna oznaczony jako niesprawny: trening prowadzisz po tempie i RPE.</p>' : `<h3>Strefy tętna (${ctx.zones.sys === 'lthr' ? 'od progu mleczanowego' : ctx.zones.sys === 'hrr' ? 'od rezerwy tętna' : 'od tętna maksymalnego ' + ctx.pc.hrmax})</h3>
-      <table><tbody>${ctx.zones.zones.map((z) => `<tr><th>${z.zone}</th><td>${z.lo == null ? 'poniżej ' + (z.hi + 1) : z.hi == null ? 'od ' + z.lo : z.lo + '–' + z.hi} ud/min</td></tr>`).join('')}</tbody></table>
+      <table><tbody>${hiFirst(ctx.zones.zones).map((z) => `<tr><th>${z.zone}</th><td>${bpm(z)}</td><td class="dm">${esc(ZONE_USE[z.zone] || '')}</td></tr>`).join('')}</tbody></table>
       ${ctx.zones.fallback ? '<p class="hint">Brak danych do wybranego systemu stref, pokazuję strefy od tętna maksymalnego.</p>' : ''}
       ${ctx.zones.sys === 'hrmax' ? '<p class="hint">Wpisz tętno spoczynkowe w profilu albo podawaj je rano przez 5 dni, a strefy uwzględnią także tętno spoczynkowe (metoda rezerwy tętna).</p>' : ''}`}</section>`;
     return html;
@@ -3554,7 +3955,8 @@ table.plan tr.editor td { background: var(--brand-soft); }
 
   function viewProfil() {
     const p = S.profile, zs = ctx.zones.sys;
-    return accountCard() + viewOnboarding(p) + `<section class="card"><h2>Strefy tętna</h2>${p.hrBroken ? '<p class="notice warn">Czujnik tętna oznaczony jako niesprawny: tętno nie jest używane w analizie ani w nauce.</p>' : ''}
+    return accountCard() + viewOnboarding(p) + `<section class="card"><h2>Strefy tętna</h2>${p.hrBroken ? '<p class="notice warn">Czujnik tętna oznaczony jako niesprawny: tętno nie jest używane w analizie ani w nauce. Strefy poniżej są wyliczone z wieku i ustawień, nie z Twoich pomiarów.</p>' : ''}
+      <h3>Jak rozkładają się Twoje strefy (${ctx.zones.sys === 'lthr' ? 'od progu mleczanowego' : ctx.zones.sys === 'hrr' ? 'od rezerwy tętna' : 'od tętna maksymalnego ' + ctx.pc.hrmax})</h3>${zoneLadder()}
       <form data-form="zones"><div class="grid">
         ${field('System stref', `<select name="zoneSystem"><option value="hrmax" ${zs === 'hrmax' ? 'selected' : ''}>% tętna maksymalnego</option><option value="hrr" ${zs === 'hrr' ? 'selected' : ''}>% rezerwy tętna (Karvonen)</option><option value="lthr" ${zs === 'lthr' ? 'selected' : ''}>% progu mleczanowego (Friel)</option></select>`)}
         ${field('Tętno spoczynkowe', `<input type="number" name="hrrest" min="25" max="120" value="${esc(p.hrrest)}">`, 'dla rezerwy tętna')}
@@ -3563,12 +3965,12 @@ table.plan tr.editor td { background: var(--brand-soft); }
       ${viewInstall()}
       <section class="card"><h2>Import ze Stravy</h2><p class="hint">Działa na darmowym i płatnym koncie. Na stronie Strava.com: Ustawienia, zakładka Moje konto, „Pobierz swoje konto” i prośba o archiwum. Link do pliku ZIP przychodzi e-mailem (nazwy w polskiej wersji Stravy mogą się nieco różnić). Potem przeciągnij ten ZIP na ekran Dziś albo wybierz go przyciskiem „Wczytaj plik z zegarka”. Wczytuję biegi z ostatnich 90 dni.</p></section>
       <section class="card"><h2>Twoje dane</h2><p class="hint">${signedIn() ? 'Dane są na Twoim koncie Google i w tej przeglądarce.' : 'Dane są tylko w tej przeglądarce i na tym urządzeniu.'} Kopia w pliku to zapas albo sposób na przeniesienie danych bez konta.</p>
-        <p class="hint">Zajęte miejsce w przeglądarce: ${dec(storeBytes / 1048576, 1)} MB z ok. 5 MB (${storePct()}%).</p>
+        ${usage ? `<p class="hint">Miejsce na dane w przeglądarce: zajęte ${mb(usage.used)} z ${mb(usage.quota)} dostępnych (${storePct() < 1 ? 'poniżej 1' : storePct()}%).${meta.persisted ? ' Pamięć trwała: przeglądarka nie usunie danych przy braku miejsca na dysku.' : ''}</p>` : ''}
         <div class="row"><button class="btn small" data-act="export">Pobierz kopię danych</button>
         <label class="btn ghost small file-btn">Wczytaj kopię<input type="file" accept=".json,application/json" data-act="import" hidden></label>
         ${signedIn() ? (pendingConfirm === 'delete-account' ? '' : '<button class="btn ghost small" data-act="ask" data-what="delete-account">Usuń dane z konta</button>') : pendingConfirm === 'reset' ? '<button class="btn danger small" data-act="reset">Usuń wszystko na pewno</button>' : '<button class="btn ghost small" data-act="ask" data-what="reset">Usuń wszystkie dane</button>'}</div>
         ${pendingConfirm === 'reset' ? '<p class="notice warn">Usuwam wszystkie dane SKADRA z tej przeglądarki. Tego nie da się cofnąć; jeśli chcesz zachować dane, najpierw pobierz kopię.</p>' : ''}
-        ${pendingConfirm === 'delete-account' ? `<div class="notice warn" role="alert"><p>Usuwam plik ${SY.FILE_NAME} z Twojego Dysku Google (trafi do kosza Dysku) i dane z tej przeglądarki, potem wyloguję. Na innych urządzeniach wyloguj się też, inaczej zapiszą dane na koncie ponownie.</p><div class="row"><button class="btn danger small" data-act="delete-account-go">Usuń dane z konta</button><button class="btn ghost small" data-act="cancel">Anuluj</button></div></div>` : ''}
+        ${pendingConfirm === 'delete-account' ? `<div class="notice warn" role="alert"><p>Usuwam pliki ${SY.FILE_NAME} i ${SY.AN_FILE} z Twojego Dysku Google (trafią do kosza Dysku) i dane z tej przeglądarki, potem wyloguję. Na innych urządzeniach wyloguj się też, inaczej zapiszą dane na koncie ponownie.</p><div class="row"><button class="btn danger small" data-act="delete-account-go">Usuń dane z konta</button><button class="btn ghost small" data-act="cancel">Anuluj</button></div></div>` : ''}
         ${pendingConfirm === 'import' && importData ? `<div class="notice warn"><p>Wczytana kopia zastąpi obecne dane${signedIn() ? ', także na Twoim koncie i innych urządzeniach' : ''}.</p><div class="row"><button class="btn danger small" data-act="import-confirm">Zastąp</button><button class="btn ghost small" data-act="cancel">Anuluj</button></div></div>` : ''}
         <p class="legal"><a href="privacy.html">Prywatność i zasady</a></p>
       </section>`;
@@ -3730,12 +4132,21 @@ table.plan tr.editor td { background: var(--brand-soft); }
     chartData = a.series && a.series.length > 5 ? a.series : null; chartGap = !!a.gapSource; chartHr = hasHr;
     const rest = (ctx.zones && ctx.zones.rest) || S.profile.hrrest;
     const trimp = hasHr && rest && ctx.pc ? E.load.trimpBanister({ minutes: s.minutes, hrAvg: a.hr.avg, hrRest: rest, hrMax: ctx.pc.hrmax, sex: S.profile.sex }) : null;
+    // komentarz trenera do każdego parametru
+    const prior = S.sessions.filter((x) => x.id !== s.id && x.type === s.type && U.dayNum(x.date) < U.dayNum(s.date) && U.dayNum(s.date) - U.dayNum(x.date) <= 28 && x.minutes && x.rpe != null).map((x) => x.minutes * x.rpe).sort((x, y) => x - y);
+    const typical = prior.length >= 2 ? prior[Math.floor(prior.length / 2)] : null;
+    let pn = {};
+    try { pn = CO.paramNotes({ session: s, analysis: a, planned: sessionOn(s.date), paces: ctx.fit && ctx.fit.paces, hrmax: ctx.pc && ctx.pc.hrmax, hasHr, hrBroken: !!S.profile.hrBroken, zones: ctx.zones && ctx.zones.zones, longest30: longestRun(U.addDays(s.date, -30), U.addDays(s.date, -1)), typicalLoad: typical }); } catch (e) { pn = {}; }
+    const pnSrc = Object.values(pn).map((x) => x && x.src).filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i);
+    const note1 = (k, label) => (pn[k] ? `<li><b>${label}:</b> ${esc(pn[k].text)}</li>` : '');
+    const noteSec = (k) => (pn[k] ? `<p class="pn"><b>Trener:</b> ${esc(pn[k].text)}</p>` : '');
     let h = `<section class="card"><div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">${esc(TYPE[s.type] || s.type)}, ${fmtDate(s.date)}</h2><button class="btn ghost small" data-act="close-analysis">Wróć</button></div>
       <p class="hint" style="margin-top:6px">Plik ${esc(((s.file && s.file.src) || a.src || '').toUpperCase())}${a.device ? ', ' + esc(a.device) : ''}. RPE ${String(s.rpe).replace('.', ',')}.${Math.abs(a.timer - a.moving) > 60 ? ` W ruchu ${fmtDur(a.moving)}.` : ''}</p>
       <div class="kpis">${kpi(fmtKm(a.dist) + ' km', 'dystans')}${kpi(fmtDur(a.timer), 'czas' + (a.pauseSec ? ', pauzy ' + fmtDur(a.pauseSec) : ''))}${kpi(fmtPace(a.pace), 'tempo min/km')}
         ${a.gapPace ? kpi(fmtPace(a.gapPace), 'tempo wyrównane') : ''}${kpi(`+${a.ascent} / −${a.descent} m`, 'przewyższenia' + (a.ascentSrc === 'zegarek' ? ' z zegarka' : ''))}
         ${hasHr ? kpi(`${a.hr.avg} / ${a.hr.max}`, 'tętno śr. / maks.') : kpi('–', s.hrIgnored || a.hrState === 'wyłączone' ? 'tętno pominięte' : 'brak tętna')}
         ${kpi(Math.round(s.minutes * s.rpe), 'obciążenie (min × RPE)')}${trimp ? kpi(Math.round(trimp), 'TRIMP z tętna') : ''}</div>
+      <div class="coachnote"><div class="cn-h">Od trenera, parametr po parametrze</div><ul class="pnl">${note1('dist', 'Dystans')}${note1('time', 'Czas')}${note1('pace', 'Tempo')}${note1('gap', 'Tempo wyrównane')}${note1('elev', 'Przewyższenia')}${note1('hr', 'Tętno')}${note1('load', 'Obciążenie')}</ul>${pnSrc.length ? `<details><summary>Źródła</summary>${pnSrc.map((x) => `<p class="src">${esc(x)}</p>`).join('')}</details>` : ''}</div>
       ${a.gapPace ? `<p class="hint" style="margin-top:10px">Tempo wyrównane: tempo na płaskim przy tym samym wysiłku, ${a.gapSource === 'zegarek' ? 'z zegarka' : 'z modelu kosztu biegu Minettiego (2002); w zbiegach model może zawyżać ulgę'}.</p>` : ''}
       ${a.flags.map((f) => `<p class="notice${f.level === 'warn' ? ' warn' : ''}">${esc(f.text)}.</p>`).join('')}
       ${(s.flags || []).length ? `<p class="hint">Warunki: ${esc((s.flags || []).map((f) => FLAG_PL[f] || f).join(', '))}.</p>` : ''}
@@ -3745,14 +4156,14 @@ table.plan tr.editor td { background: var(--brand-soft); }
         ${flagsHtml(s.flags || [])}</div>
         <div class="row"><button class="btn small" type="submit">Zapisz poprawkę</button></div></form></details></section>`;
     if (chartData) {
-      h += `<section class="card"><h2>Przebieg</h2><div class="readout" id="readout">Przesuń palcem albo kursorem po wykresie.</div>
+      h += `<section class="card"><h2>Przebieg</h2>${noteSec('course')}<div class="readout" id="readout">Przesuń palcem albo kursorem po wykresie.</div>
         ${a.route ? routeSvg(a.route) : ''}
         ${lineChart('Wysokość (m n.p.m.)', a.series, [{ i: 1 }], { area: true, fmt: (v) => Math.round(v) })}
         ${lineChart('Tempo (min/km), wyżej = szybciej', a.series, [{ i: 2 }].concat(a.gapSource ? [{ i: 4, alt: true }] : []), { invert: true, fmt: fmtPace, legend: a.gapSource ? ['tempo', 'tempo wyrównane'] : null })}
         ${hasHr ? lineChart('Tętno (ud/min)', a.series, [{ i: 3 }], { fmt: (v) => Math.round(v) }) : ''}</section>`;
     }
     if (a.splits && a.splits.length) {
-      h += `<section class="card"><h2>Kilometry</h2><div class="tablewrap"><table><thead><tr><th>km</th><th class="n">czas</th><th class="n">tempo</th>${a.gapSource ? '<th class="n">wyrównane</th>' : ''}${hasHr ? '<th class="n">tętno</th>' : ''}<th class="n">w górę m</th><th class="n">w dół m</th><th class="n">kadencja</th></tr></thead><tbody>
+      h += `<section class="card"><h2>Kilometry</h2>${noteSec('splits')}<div class="tablewrap"><table><thead><tr><th>km</th><th class="n">czas</th><th class="n">tempo</th>${a.gapSource ? '<th class="n">wyrównane</th>' : ''}${hasHr ? '<th class="n">tętno</th>' : ''}<th class="n">w górę m</th><th class="n">w dół m</th><th class="n">kadencja</th></tr></thead><tbody>
         ${a.splits.map((x) => `<tr><td>${x.m < 990 ? dec(x.km, 2) : x.km}</td><td class="n">${fmtDur(x.sec)}</td><td class="n">${fmtPace(x.pace)}</td>${a.gapSource ? `<td class="n">${fmtPace(x.gap)}</td>` : ''}${hasHr ? `<td class="n">${x.hr || '–'}</td>` : ''}<td class="n">${x.up}</td><td class="n">${x.dn}</td><td class="n">${x.cad || '–'}</td></tr>`).join('')}
         </tbody></table></div><p class="hint" style="margin-top:8px">Przewyższenia na kilometrach liczę z wysokości zapisanej w pliku (próg 1 m), więc suma może różnić się od wyniku zegarka.</p></section>`;
     }
@@ -3765,13 +4176,13 @@ table.plan tr.editor td { background: var(--brand-soft); }
         </tbody></table></div><p class="hint" style="margin-top:8px">Najszybszy ${fmtPace(Math.min(...pcs))}, najwolniejszy ${fmtPace(Math.max(...pcs))}.${R.length >= 4 ? ` Pierwsza połowa odcinków średnio ${fmtPace(avgP(R.slice(0, half)))}, druga ${fmtPace(avgP(R.slice(half)))}.` : ''}</p></section>`;
     }
     if ((a.hrZones && hasHr) || a.paceZones) {
-      h += `<section class="card"><h2>Czas w strefach</h2>
-        ${a.hrZones && hasHr ? `<h3>Tętno</h3>${zoneBars(a.hrZones, (x) => (x.lo == null ? '<' + (x.hi + 1) : x.hi == null ? x.lo + '+' : x.lo + '–' + x.hi))}` : ''}
+      h += `<section class="card"><h2>Czas w strefach</h2>${noteSec('zones')}
+        ${a.hrZones && hasHr ? `<h3>Tętno</h3>${zoneBars(Object.assign({}, a.hrZones, { zones: hiFirst(a.hrZones.zones) }), (x) => (x.lo == null ? '<' + (x.hi + 1) : x.hi == null ? x.lo + '+' : x.lo + '–' + x.hi))}` : ''}
         ${a.paceZones ? `<h3>Tempo${a.paceZones.graded ? ' wyrównane' : ''}</h3>${zoneBars(a.paceZones, (x) => (x.lo == null ? '<' + fmtPace(x.hi) : x.hi == null ? '>' + fmtPace(x.lo) : fmtPace(x.lo) + '–' + fmtPace(x.hi)))}<p class="hint" style="margin-top:6px">Przedziały wokół temp Danielsa z Twojego VDOT (E, M, T, I, R), granice w połowie między sąsiednimi tempami.</p>` : ''}</section>`;
     }
     const t = a.tech || {};
     if (t.cad || t.stepLen || t.gct || t.pwr) {
-      h += `<section class="card"><h2>Technika według zegarka</h2><div class="kpis">${t.cad ? kpi(t.cad, 'kadencja kroki/min') : ''}${t.stepLen ? kpi(dec(t.stepLen, 2) + ' m', 'długość kroku') : ''}${t.gct ? kpi(t.gct + ' ms', 'kontakt z podłożem') : ''}${t.vo ? kpi(dec(t.vo / 10, 1) + ' cm', 'oscylacja pionowa') : ''}${t.vr ? kpi(dec(t.vr, 1) + '%', 'wskaźnik pionowy') : ''}${t.pwr ? kpi(t.pwr + ' W', 'moc średnia') : ''}</div>
+      h += `<section class="card"><h2>Technika według zegarka</h2>${noteSec('cadence')}<div class="kpis">${t.cad ? kpi(t.cad, 'kadencja kroki/min') : ''}${t.stepLen ? kpi(dec(t.stepLen, 2) + ' m', 'długość kroku') : ''}${t.gct ? kpi(t.gct + ' ms', 'kontakt z podłożem') : ''}${t.vo ? kpi(dec(t.vo / 10, 1) + ' cm', 'oscylacja pionowa') : ''}${t.vr ? kpi(dec(t.vr, 1) + '%', 'wskaźnik pionowy') : ''}${t.pwr ? kpi(t.pwr + ' W', 'moc średnia') : ''}</div>
         <p class="hint" style="margin-top:10px">Moc i dynamika biegu pochodzą z algorytmu zegarka. Porównuj je między swoimi treningami, nie z innymi zegarkami.</p></section>`;
     }
     if (hasHr) {
@@ -3820,17 +4231,17 @@ table.plan tr.editor td { background: var(--brand-soft); }
     // skrypt Google tylko u osób, które połączyły Dysk; pierwsze połączenie wczytuje go po dotknięciu przycisku
     // biblioteka Google: u zalogowanych oraz na ekranach z przyciskiem logowania (okno Google musi otworzyć się od razu po dotknięciu)
     if (signedIn() || (driveOn() && !meta.on && (!S ? !meta.guest : tab === 'profil'))) loadGis().catch(() => { /* wczytam przy dotknięciu */ });
-    const broken = brokenData ? '<section class="card notice warn" role="alert">Zapisane dane w tej przeglądarce były uszkodzone, więc ich nie wczytałem. Kopia została w pamięci przeglądarki; wczytaj dane z konta albo z pliku kopii.</section>' : '';
+    const broken = brokenData ? '<section class="card notice warn" role="alert">Część zapisanych danych w tej przeglądarce była uszkodzona, więc jej nie wczytałem (kopia została w pamięci przeglądarki). Sprawdź treningi; brakujące wczytasz z konta albo z pliku kopii.</section>' : '';
     if (!S) {
       const onb = !driveOn() || meta.guest || (meta.on && syncedRun && !syncing && !syncErr);
       main.innerHTML = broken + viewStart() + (onb ? viewOnboarding() : '');
       return;
     }
-    brokenData = false;
+    const brokenNow = broken; brokenData = false;
     try {
       computeIfChanged();
-      const warn = !storageOk ? '<section class="card notice warn" role="alert">Ta przeglądarka nie zapisuje danych. Pobierz kopię danych po każdym treningu (zakładka Profil).</section>'
-        : storePct() >= 80 ? `<section class="card notice warn">Pamięć przeglądarki zajęta w ${storePct()}%. Pobierz kopię danych w Profilu; przy pełnej pamięci nowe treningi nie zapiszą się w tej przeglądarce.</section>` : '';
+      const warn = brokenNow + (!storageOk ? '<section class="card notice warn" role="alert">Ta przeglądarka nie zapisuje danych. Pobierz kopię danych po każdym treningu (zakładka Profil).</section>'
+        : storePct() >= 80 ? `<section class="card notice warn">Miejsce na dane w przeglądarce zajęte w ${storePct()}%. Pobierz kopię danych w Profilu; przy pełnej pamięci nowe treningi nie zapiszą się w tej przeglądarce.</section>` : '');
       const sa = viewAnalysisId && S.sessions.find((x) => x.id === viewAnalysisId);
       if (viewAnalysisId && !sa) viewAnalysisId = null;
       main.innerHTML = warn + (sa ? viewAnalysis(sa) : ({ dzis: viewDzis, plan: viewPlan, postep: viewPostep, profil: viewProfil }[tab] || viewDzis)()) + (trenerOpen ? viewTrener() : '');
@@ -3870,6 +4281,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
     const f = ev.target, kind = f.getAttribute('data-form');
     if (!kind) return;
     ev.preventDefault();
+    askPersist(); // zapis ważnych danych po dotknięciu: właściwy moment na prośbę o pamięć trwałą
     const fd = new FormData(f);
     if (kind === 'profile') {
       const r = readProfile(fd, S && S.profile);
@@ -3932,10 +4344,24 @@ table.plan tr.editor td { background: var(--brand-soft); }
   }
   function dropFuturePlans(all) { const mon = mondayOf(today()); Object.keys(S.weekPlans).forEach((k) => { if (U.dayNum(k) >= U.dayNum(mon) && (all || !S.weekPlans[k].edited)) delete S.weekPlans[k]; }); }
 
-  function copyText(text) {
-    const done = () => toast('Skopiowano pytanie z danymi. Wklej je do dowolnego czatu z AI.', 4000);
+  function copyText(text, msg) {
+    const done = () => {
+      const el = document.getElementById('trener-done');
+      const m = msg || 'Skopiowano pytanie z danymi. Otwórz dowolny czat AI, przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij.';
+      if (el) { el.textContent = m; el.hidden = false; } else toast(m, 5000);
+    };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
     else fallbackCopy(text, done);
+  }
+  // Czaty AI: ChatGPT przyjmuje pytanie w adresie (?q=, mechanizm nieudokumentowany), więc krótsze pytania trafiają od razu w pole;
+  // dłuższe i Gemini idą przez schowek. Okno otwieram od razu w dotknięciu, żeby przeglądarka go nie zablokowała.
+  const AI_URL = { chatgpt: 'https://chatgpt.com/', gemini: 'https://gemini.google.com/app' };
+  const AI_NAME = { chatgpt: 'ChatGPT', gemini: 'Gemini' };
+  function askAi(which, text) {
+    const q = encodeURIComponent(text), pre = which === 'chatgpt' && q.length <= 7000;
+    const w = window.open(pre ? AI_URL.chatgpt + '?q=' + q : AI_URL[which], '_blank'); // bez „noopener”: wtedy open() zwraca null i nie wiem, czy karta się otworzyła
+    if (w) { try { w.opener = null; } catch (e) { /* inna domena */ } }
+    copyText(text, `Skopiowano pytanie z danymi i otwieram ${AI_NAME[which]}. ${pre ? 'Pytanie powinno już być w polu: wyślij je.' : 'W czacie przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij.'} ${pre ? 'Jeśli pole jest puste, przytrzymaj je i wybierz „Wklej”.' : ''}${w === null ? ' Przeglądarka nie otworzyła nowej karty: otwórz czat sam i wklej pytanie.' : ''}`.trim());
   }
   function fallbackCopy(text, done) {
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
@@ -3974,16 +4400,20 @@ table.plan tr.editor td { background: var(--brand-soft); }
     if (act === 'delete-account-go') { pendingConfirm = null; deleteAccountGo(); return; }
     if (act === 'reload') { location.reload(); return; }
     if (act === 'update') { location.reload(); return; }
+    if (act === 'update-later') { const u = document.querySelector('.update'); if (u) u.remove(); return; }
     if (act === 'skip-file') { fileDraft = fileQueue.length ? fileQueue.shift() : null; render(); return; }
     if (act === 'redo-morning') { S.mornings = S.mornings.filter((x) => x.date !== today()); save(); render(); return; }
     if (act === 'copy-ai') { trenerOpen = true; trenerTopic = 'pre'; render(); return; }
     if (act === 'trener-open') { trenerOpen = true; trenerTopic = b.getAttribute('data-topic'); render(); const q = document.getElementById('trener-q'); if (q) q.focus(); return; }
     if (act === 'trener-close') { trenerOpen = false; render(); return; }
     if (act === 'trener-ex') { const q = document.getElementById('trener-q'); if (q) { q.value = b.textContent; q.focus(); } return; }
-    if (act === 'trener-copy') {
+    if (act === 'trener-copy' || act === 'trener-go') {
       const q = document.getElementById('trener-q'), text = q ? q.value.trim() : '';
-      if (!text) { toast('Wpisz pytanie albo wybierz przykład'); if (q) q.focus(); return; }
-      copyText(aiContext(text)); return;
+      const out = document.getElementById('trener-done');
+      if (!text) { if (out) { out.textContent = 'Najpierw wpisz pytanie albo dotknij jednego z przykładów.'; out.hidden = false; } if (q) q.focus(); return; }
+      computeIfChanged();
+      if (act === 'trener-go') askAi(b.getAttribute('data-ai'), aiContext(text)); else copyText(aiContext(text));
+      return;
     }
     if (act === 'manual-open') { manualOpen = true; render(); const f = document.getElementById('session-card'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start' }); return; }
     if (act === 'accept') {
@@ -4036,11 +4466,10 @@ table.plan tr.editor td { background: var(--brand-soft); }
     if (!recent) { S.predictions.push({ distKm: gp.distKm, predictedS: Math.round(gp.pr.proposed), date: today() }); save(); }
   }
 
-  function init() {
-    meta = loadMeta(); S = load(); normalizeState();
-    if (S) { try { storeBytes = (localStorage.getItem(KEY) || '').length; } catch (e) { /* bez pomiaru */ } }
+  async function init() {
+    meta = loadMeta();
     if (!driveOn()) meta.on = false;
-    if (S) delete meta.guest;
+    document.getElementById('app').innerHTML = '<section class="card"><p class="hint" role="status">Wczytuję dane…</p></section>';
     document.addEventListener('submit', onSubmit);
     document.addEventListener('click', autoSignIn, true);
     document.addEventListener('click', onClick);
@@ -4063,16 +4492,23 @@ table.plan tr.editor td { background: var(--brand-soft); }
       const had = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !updateReady) { updateReady = true; showUpdate(); } });
     }
+    S = await loadState(); normalizeState();
+    if (S) delete meta.guest;
     try { storeWeeklyPrediction(); } catch (e) { /* prognoza opcjonalna */ }
-    render();
+    render(); measureStorage();
   }
   function showUpdate() {
     if (document.querySelector('.update')) return;
     const d = document.createElement('div'); d.className = 'update'; d.setAttribute('role', 'status');
-    d.innerHTML = '<span>Jest nowa wersja SKADRA.</span><button class="btn small" data-act="update">Odśwież</button>';
+    d.innerHTML = '<span data-upd>Jest nowa wersja SKADRA.</span><button class="btn small" data-act="update">Odśwież</button><button class="btn small ghost" data-act="update-later">Później</button>';
     document.body.appendChild(d);
+    // numer i kod nowej wersji z serwera (bez pamięci podręcznej); bez sieci zostaje sam komunikat
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((v) => {
+      const el = d.querySelector('[data-upd]');
+      if (el && v && /^[0-9.]+$/.test(String(v.version)) && /^[0-9a-f]{4,12}$/.test(String(v.code))) el.textContent = `Jest nowa wersja SKADRA ${v.version} (kod ${v.code}).${v.code === APP_CODE ? '' : ` Masz ${APP_VER} (kod ${APP_CODE}).`}`;
+    }).catch(() => { /* bez numeru */ });
   }
-  window.SkadraApp = { init, _state: () => S, _ai: (q) => { compute(); return aiContext(q); }, _sync: () => ({ meta, syncing, syncErr, tokenOk: tokenOk(), syncedRun, loginBusy }), _expire: () => { gExp = Date.now() + 30000; }, _update: showUpdate, _workout: (x, mm) => { computeIfChanged(); return { w: workout(x, mm), paces: ctx.fit && ctx.fit.paces }; } };
+  window.SkadraApp = { init, _state: () => S, _ai: (q) => { compute(); return aiContext(q); }, _sync: () => ({ meta, syncing, syncErr, tokenOk: tokenOk(), syncedRun, loginBusy }), _expire: () => { gExp = Date.now() + 30000; }, _update: showUpdate, _stored: () => writeChain.then(() => idbGet('state')), _workout: (x, mm) => { computeIfChanged(); return { w: workout(x, mm), paces: ctx.fit && ctx.fit.paces }; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
