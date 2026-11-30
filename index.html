@@ -2847,8 +2847,8 @@ table.plan tr.editor td { background: var(--brand-soft); }
 
   // ---------- opis treningu krokami, układ jak w Zepp: Rozgrzewka, pętle Trening/Przywróć, Zrelaksowany ----------
   // Podział na powtórzenia (Daniels): próg odcinkami ok. 7 min z 1 min truchtu na każde 5 min; interwały ok. 4 min
-  // (3-5 min) z przerwą tak długą jak odcinek; rytmy po 400 m z przerwą 2,5 raza dłuższą. Widełki tempa ±10 s (założenie).
-  const STEP_BAND = 10, T_REP = 420, I_REP = 240, R_REP_M = 400;
+  // (3-5 min) z przerwą tak długą jak odcinek; rytmy po 400 m z przerwą 2,5 raza dłuższą. Widełki tempa ±15 s, razem 30 s jak w Zepp użytkownika.
+  const STEP_BAND = 15, T_REP = 420, I_REP = 240, R_REP_M = 400;
   const r15 = (sec) => Math.max(15, Math.round(sec / 15) * 15);
   const mmss = (sec) => { const x = Math.max(0, Math.round(sec)); return `${Math.floor(x / 60)}:${pad(x % 60)}`; };
   const rMin = (sec) => Math.max(60, Math.round(sec / 60) * 60); // biegi ciągłe w pełnych minutach
