@@ -6,6 +6,8 @@
 <title>SKADRA: trener biegowy</title>
 <meta name="description" content="Trener biegowy: plan do startu, analiza treningów z zegarka, rady przed i po treningu.">
 <meta name="theme-color" content="#1f9d63">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-17aqwoEzK91Dv0tpaICod6+CnAb+9eq2Mk45eK1QUsg=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-tjtainvHHfKwyS4+FktJFfHBrOFt7YtetteP6W1JbDQ=' 'sha256-knuytJXjluMiFj38t+6oDfcy+V2a8qi9SH8GV2bLHi8=' 'sha256-aRgvG+y/BI24QnIO+MvaHOPwDJ0H/NqO5miNzoheuwQ=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -18,11 +20,13 @@
   --bg: #f6f7f5; --card: #ffffff; --ink: #1d2320; --muted: #5d6762; --line: #e1e5e2;
   --brand: #1f9d63; --brand-ink: #ffffff; --brand-soft: #e3f4eb;
   --ok: #1f9d55; --warn: #c99200; --orange: #dc7419; --bad: #d14343;
+  /* kolory tekstu i przycisków z kontrastem co najmniej 4,5:1 (WCAG 2.2 AA); --brand zostaje dla logo i wykresów */
+  --accent: #167a4b; --btn: #167a4b; --btn-ink: #ffffff; --ok-text: #1a7f4a; --danger: #c33a3a; --danger-text: #b83232; --focus: #1d4ed8;
   --radius: 14px; --gap: 16px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #121614; --card: #1b201d; --ink: #e8ece9; --muted: #a2aca6; --line: #2c332f; --brand-soft: #173828; }
+  :root { --bg: #121614; --card: #1b201d; --ink: #e8ece9; --muted: #a2aca6; --line: #2c332f; --brand-soft: #173828; --accent: #2fb877; --ok-text: #3cc27f; --danger-text: #e06a6a; --focus: #93c5fd; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.5; }
@@ -31,8 +35,10 @@ header { position: sticky; top: 0; z-index: 5; background: var(--card); border-b
 .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.08em; font-size: 20px; }
 .logo small { font-weight: 500; letter-spacing: 0; color: var(--muted); font-size: 13px; }
 nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
-nav button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
-nav button[aria-current="page"] { background: var(--brand-soft); color: var(--brand); }
+nav button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; padding: 8px 14px; min-height: 44px; border-radius: 999px; cursor: pointer; }
+nav button[aria-current="page"] { background: var(--brand-soft); color: var(--accent); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+a { color: var(--accent); }
 main { max-width: 920px; margin: 0 auto; padding: 16px; display: grid; gap: var(--gap); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
 .card h2 { font-size: 18px; margin: 0 0 4px; }
@@ -48,12 +54,18 @@ input[type="range"] { width: 100%; accent-color: var(--brand); }
 .range-row { display: flex; align-items: center; gap: 10px; }
 .range-row output { min-width: 34px; text-align: center; font-weight: 700; background: var(--brand-soft); border-radius: 8px; padding: 2px 6px; }
 .checks { display: flex; flex-wrap: wrap; gap: 8px; }
-.checks label { display: flex; align-items: center; gap: 6px; font-weight: 500; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-.btn { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; background: var(--brand); color: var(--brand-ink); }
-.btn.ghost { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
-.btn.small { padding: 6px 12px; font-size: 14px; }
-.btn.danger { background: var(--bad); }
-.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.checks label { display: flex; align-items: center; gap: 8px; font-weight: 500; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 44px; cursor: pointer; }
+.checks input { width: 18px; height: 18px; margin: 0; }
+/* cele dotyku: co najmniej 44 px wysokości i 12 px odstępu (WCAG 2.2: minimum 24 px) */
+.btn { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 10px 18px; min-height: 44px; cursor: pointer; background: var(--btn); color: var(--btn-ink); display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid currentColor; }
+.btn.small { padding: 8px 14px; font-size: 14px; }
+.btn.danger { background: var(--danger); color: #fff; border: 0; }
+.btn.ghost.del { color: var(--danger-text); }
+.btn[disabled] { opacity: 0.6; cursor: default; }
+.btn.block { width: 100%; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.row.center { justify-content: center; }
 .verdict { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; }
 .dot { width: 56px; height: 56px; border-radius: 50%; }
 .verdict .head { font-size: 22px; font-weight: 800; margin: 2px 0 4px; }
@@ -72,7 +84,7 @@ th { color: var(--muted); font-weight: 600; }
 .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .kpi .v { font-size: 22px; font-weight: 800; }
 .kpi .l { color: var(--muted); font-size: 13px; }
-.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--accent); }
 footer { max-width: 920px; margin: 0 auto; padding: 8px 16px 32px; color: var(--muted); font-size: 13px; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 20; }
 @media (max-width: 560px) { .verdict { grid-template-columns: 40px 1fr; } .dot { width: 40px; height: 40px; } nav { margin-left: 0; } }
@@ -94,14 +106,14 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .tablewrap { overflow-x: auto; }
 main > * { min-width: 0; }
 /* rady i okno trenera */
-.kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand); margin-bottom: 6px; }
+.kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
 .tips { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .tip { border-left: 4px solid var(--line); padding: 6px 10px; border-radius: 6px; background: var(--bg); font-size: 15px; }
 .tip.good { border-left-color: var(--ok); }
 .tip.fix { border-left-color: var(--warn); }
 .tip.warn { border-left-color: var(--orange); }
 .tip details { margin-top: 2px; }
-details summary { cursor: pointer; color: var(--brand); font-size: 13px; font-weight: 600; }
+details summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 600; min-height: 28px; }
 details p { font-size: 14px; margin: 6px 0 0; color: var(--ink); }
 details p.src { color: var(--muted); font-size: 13px; }
 details.why { margin-top: 10px; }
@@ -109,13 +121,13 @@ summary.h2 { font-size: 18px; font-weight: 700; color: var(--ink); }
 .sheet { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.35); display: flex; align-items: flex-end; justify-content: center; }
 .sheet-in { background: var(--card); width: 100%; max-width: 720px; border-radius: 16px 16px 0 0; padding: 18px; max-height: 90vh; overflow: auto; }
 textarea { font: inherit; width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); resize: vertical; }
-.chip { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.chip { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
 /* plan */
 details.wk { border-top: 1px solid var(--line); padding: 8px 0; }
 details.wk > summary { color: var(--ink); font-size: 14px; font-weight: 600; }
 table.plan tr.past td { color: var(--muted); }
 table.plan tr.editor td { background: var(--brand-soft); }
-.done { font-size: 13px; color: var(--ok); font-weight: 600; }
+.done { font-size: 13px; color: var(--ok-text); font-weight: 600; }
 /* opis treningu krokami (układ jak w Zepp) */
 .days { display: grid; gap: 10px; }
 .day { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
@@ -141,13 +153,39 @@ table.plan tr.editor td { background: var(--brand-soft); }
 .wn { margin: 2px 0 0; }
 .editor { margin-top: 8px; padding: 8px; background: var(--brand-soft); border-radius: 8px; }
 .editor select { width: 100%; }
+/* logowanie i konto */
+.login { text-align: center; max-width: 460px; width: 100%; margin: 12px auto; padding: 28px 22px; }
+.login h1 { font-size: 26px; letter-spacing: 0.08em; margin: 6px 0 2px; }
+.login .lead { color: var(--muted); margin: 0 0 20px; }
+.login .hint { margin: 8px 0 0; }
+.login-logo { display: flex; justify-content: center; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 18px 0 14px; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.legal { font-size: 13px; margin: 18px 0 0; }
+.file-btn { position: relative; }
+.acct { display: flex; align-items: center; gap: 12px; margin: 8px 0 12px; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--brand-soft); color: var(--accent); font-weight: 800; font-size: 19px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.who { display: grid; min-width: 0; }
+.who span { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.notice p { margin: 0; }
+/* ostatnie treningi: karty zamiast szerokiej tabeli */
+.recent { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.rc { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; }
+.rc-main { display: grid; min-width: 0; }
+.rc-meta { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.rc-act { display: flex; gap: 12px; flex-wrap: wrap; }
+.rc .notice { flex-basis: 100%; }
+/* nowa wersja aplikacji */
+.update { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 25; display: flex; align-items: center; gap: 12px; background: var(--ink); color: var(--bg); padding: 8px 8px 8px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); max-width: calc(100% - 24px); }
+.plan-more { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 
 </style>
 </head>
 <body>
 <header id="hdr"></header>
-<main id="app" aria-live="polite"></main>
-<footer>SKADRA 0.6. Dane zostają w tej przeglądarce albo w Twoim pliku na Dysku Google, jeśli go połączysz. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty.</footer>
+<main id="app"></main>
+<footer>SKADRA 0.7. Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoim pliku na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
 <script>
 /* Silnik SKADRA v1.4 (30.11.2026)
  * Jawne reguły treningowe dla biegacza. Bez uczenia maszynowego: moduł Uczenie to średnia ważona
@@ -2130,7 +2168,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
   else root.SkadraSync = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const FILE_NAME = 'SKADRA-dane.json';
   const SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const SIMPLE_MAX = 5 * 1024 * 1024; // Drive: prosty zapis do 5 MB, powyżej zapis wznawialny
@@ -2321,10 +2359,41 @@ table.plan tr.editor td { background: var(--brand-soft); }
     return drop.size;
   }
 
+  // ---------- dane z zewnątrz (Dysk, plik kopii, pamięć przeglądarki) ----------
+  // Dane wracają na ekran jako HTML, więc znaki, które mogłyby zmienić HTML, zamieniam na bezpieczne odpowiedniki,
+  // a wpisy bez poprawnej daty albo id odrzucam (rozbiłyby widok). Klucze typu __proto__ pomijam.
+  const ISO = /^\d{4}-\d{2}-\d{2}$/, ID = /^[\w.:-]{1,64}$/, BAD_KEY = /^(__proto__|constructor|prototype)$|[<>"'`]/;
+  const SAFE_CH = { '<': '‹', '>': '›', '"': '”', "'": '’', '`': '’' };
+  const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  const okDate = (x) => typeof x === 'string' && ISO.test(x) && !isNaN(Date.parse(x + 'T00:00:00Z'));
+  function cleanStr(s) { return (s.length > 20000 ? s.slice(0, 20000) : s).replace(/[<>"'`]/g, (c) => SAFE_CH[c]); }
+  function clean(v, depth) {
+    if (v === null || typeof v === 'boolean') return v;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+    if (typeof v === 'string') return cleanStr(v);
+    if (depth > 14 || typeof v !== 'object') return null;
+    if (Array.isArray(v)) { const out = new Array(v.length); for (let i = 0; i < v.length; i++) out[i] = clean(v[i], depth + 1); return out; }
+    const out = {};
+    for (const k of Object.keys(v)) if (!BAD_KEY.test(k) && v[k] !== undefined) out[k] = clean(v[k], depth + 1);
+    return out;
+  }
   function normalize(d) {
-    if (!d || typeof d !== 'object' || Array.isArray(d) || !d.profile || typeof d.profile !== 'object' || !Array.isArray(d.sessions)) return null;
-    ['mornings', 'races', 'predictions', 'accepted'].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
-    ['decided', 'weekPlans'].forEach((k) => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+    if (!isObj(d) || !isObj(d.profile) || !Array.isArray(d.sessions)) return null;
+    d = clean(d, 0);
+    const p = d.profile;
+    if (p.lastRace != null && !(isObj(p.lastRace) && okDate(p.lastRace.date))) p.lastRace = null;
+    if (p.goal != null && !(isObj(p.goal) && okDate(p.goal.date))) p.goal = null;
+    if (p.days != null && !Array.isArray(p.days)) p.days = [];
+    d.sessions = d.sessions.filter((s) => isObj(s) && okDate(s.date) && s.id != null && ID.test(String(s.id)));
+    d.sessions.forEach((s) => {
+      if (s.flags != null && !Array.isArray(s.flags)) s.flags = [];
+      if (s.analysis != null && !isObj(s.analysis)) delete s.analysis;
+      if (s.analysis && !Array.isArray(s.analysis.flags)) s.analysis.flags = [];
+    });
+    ['mornings', 'races', 'predictions', 'accepted'].forEach((k) => { d[k] = Array.isArray(d[k]) ? d[k].filter((x) => isObj(x) && okDate(x.date)) : []; });
+    ['decided', 'weekPlans'].forEach((k) => { if (!isObj(d[k])) d[k] = {}; });
+    Object.keys(d.weekPlans).forEach((k) => { if (!okDate(k) || !isObj(d.weekPlans[k])) delete d.weekPlans[k]; });
+    if (!okDate(d.created)) d.created = d.sessions.reduce((m, s) => (!m || s.date < m ? s.date : m), null) || new Date().toISOString().slice(0, 10);
     return d;
   }
 
@@ -2383,65 +2452,78 @@ table.plan tr.editor td { background: var(--brand-soft); }
       return n;
     }
     const META = { name: FILE_NAME, mimeType: 'application/json', description: 'Dane aplikacji SKADRA. Nie edytuj ręcznie.' };
+    // zwraca { id, version }: numer wersji po zapisie pozwala następnym razem nie pobierać pliku, jeśli nikt go nie zmienił
+    const idv = (j, id) => ({ id: (j && j.id) || id, version: j && j.version != null ? String(j.version) : null });
     async function upload(id, text) {
       const big = byteLen(text) > SIMPLE_MAX;
       if (big) {
-        const start = await call(id ? `${UP}/${encodeURIComponent(id)}?uploadType=resumable&fields=id` : `${UP}?uploadType=resumable&fields=id`, {
+        const start = await call(id ? `${UP}/${encodeURIComponent(id)}?uploadType=resumable&fields=id,version` : `${UP}?uploadType=resumable&fields=id,version`, {
           method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/json' }, body: JSON.stringify(id ? {} : META)
         });
         const loc = start && start.headers.get('Location');
         if (!loc) throw syncError('http', 'Dysk Google nie przyjął dużego pliku. Spróbuj później.');
         const done = await call(loc, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: text });
-        return (await done.json()).id || id;
+        return idv(await done.json(), id);
       }
       if (id) {
-        const r = await call(`${UP}/${encodeURIComponent(id)}?uploadType=media&fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: text });
+        const r = await call(`${UP}/${encodeURIComponent(id)}?uploadType=media&fields=id,version`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: text });
         if (!r) return upload(null, text); // plik usunięty w międzyczasie: tworzę nowy
-        return (await r.json()).id || id;
+        return idv(await r.json(), id);
       }
       const bnd = 'skadra' + Math.random().toString(36).slice(2);
       const body = `--${bnd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(META)}\r\n--${bnd}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${bnd}--`;
-      const r = await call(`${UP}?uploadType=multipart&fields=id`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${bnd}` }, body });
-      return (await r.json()).id;
+      const r = await call(`${UP}?uploadType=multipart&fields=id,version`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${bnd}` }, body });
+      return idv(await r.json(), null);
     }
     async function trash(id) {
       await call(`${API}/${encodeURIComponent(id)}?fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
     }
-    return { locate, version, download, upload, trash };
+    // Konto Google, do którego należy token: adres e-mail wiąże dane w aplikacji z tym kontem (zakres drive.file wystarcza)
+    async function about() {
+      const r = await call('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)');
+      const u = r ? ((await r.json()) || {}).user : null;
+      if (!u || typeof u.emailAddress !== 'string' || !u.emailAddress) throw syncError('http', 'Google nie podał adresu konta. Spróbuj jeszcze raz.');
+      return { email: cleanStr(u.emailAddress.trim().toLowerCase()), name: typeof u.displayName === 'string' ? cleanStr(u.displayName.trim()).slice(0, 80) : '' };
+    }
+    return { locate, version, download, upload, trash, about };
   }
 
   // Jedna pełna synchronizacja: pobierz, scal, zapisz. Zwraca nowy stan i nową bazę.
   // remote = null: na Dysku nie ma pliku (pierwsze połączenie albo plik usunięty), więc baza nie ma znaczenia.
-  async function pull(dr, hintId) {
+  // cache: { id, version, state } z poprzedniej synchronizacji (tylko w pamięci). Ta sama wersja pliku = bez pobierania.
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  async function pull(dr, hintId, cache) {
     const loc = await dr.locate(hintId);
     const version = loc.id ? await dr.version(loc.id) : null; // numer wersji przed pobraniem: wykrywa zapis z innego urządzenia
-    let remote = loc.id ? await dr.download(loc.id) : null;
+    const same = !!(loc.id && cache && cache.id === loc.id && cache.version != null && cache.version === version && cache.state);
+    let remote = same ? clone(cache.state) : loc.id ? await dr.download(loc.id) : null;
     for (const x of loc.extras) {
       const o = await dr.download(x).catch(() => null);
       if (o) remote = remote ? merge3(null, remote, o).state : o;
     }
-    return { loc, remote, version };
+    return { loc, remote, version, cached: same };
   }
   // Drive API v3 nie ma zapisu warunkowego, więc przed zapisem sprawdzam numer wersji pliku.
   // Zmienił się = inne urządzenie zapisało w międzyczasie: pobieram jeszcze raz i scalam od nowa.
-  async function syncOnce(dr, base, local, hintId) {
+  async function syncOnce(dr, base, local, hintId, cache) {
     for (let attempt = 0; attempt < 4; attempt++) {
-      const { loc, remote, version } = await pull(dr, hintId);
+      const { loc, remote, version, cached } = await pull(dr, hintId, attempt ? null : cache);
       // baza dotyczy pliku, z którym urządzenie synchronizowało się ostatnio; inny plik = tylko suma, bez usuwania
       const useBase = !hintId || loc.id === hintId ? base : null;
       const res = remote ? merge3(useBase, local, remote) : merge3(null, local, {});
-      let fileId = loc.id, uploaded = false;
+      let fileId = loc.id, uploaded = false, newCache = loc.id && version != null && remote ? { id: loc.id, version, state: clone(remote) } : null;
       if (!remote || loc.extras.length || hv(res.state) !== hv(remote)) {
         if (loc.id && version != null && (await dr.version(loc.id)) !== version) continue;
-        fileId = await dr.upload(loc.id, JSON.stringify(res.state)); uploaded = true;
+        const up = await dr.upload(loc.id, JSON.stringify(res.state)); uploaded = true; fileId = up.id;
+        newCache = up.version != null ? { id: up.id, version: up.version, state: clone(res.state) } : null;
       }
       for (const x of loc.extras) await dr.trash(x).catch(() => null);
-      return { state: res.state, base: snapshot(res.state), fileId, stats: res.stats, uploaded, attempts: attempt + 1 };
+      return { state: res.state, base: snapshot(res.state), fileId, stats: res.stats, uploaded, attempts: attempt + 1, cache: newCache, cached };
     }
     throw syncError('busy', 'Inne urządzenie właśnie zapisuje dane na Dysku. Spróbuj za chwilę.');
   }
 
-  return { VERSION, FILE_NAME, SCOPE, stable, hash, hv, snapshot, merge3, dedupeSessions, normalize, drive, pull, syncOnce };
+  return { VERSION, FILE_NAME, SCOPE, stable, hash, hv, snapshot, merge3, dedupeSessions, normalize, drive, pull, syncOnce, okDate };
 });
 
 </script>
@@ -2467,14 +2549,15 @@ table.plan tr.editor td { background: var(--brand-soft); }
   const flagsHtml = (flags) => `<h3>Pogoda i nawierzchnia</h3><div class="checks">${CONDITIONS.map(([k, n]) => `<label><input type="checkbox" name="flags" value="${k}" ${flags.includes(k) ? 'checked' : ''}>${n}</label>`).join('')}</div>
       <h3>Inne</h3><div class="checks">${OTHER_FLAGS.map(([k, n]) => `<label><input type="checkbox" name="flags" value="${k}" ${flags.includes(k) ? 'checked' : ''}>${n}</label>`).join('')}`;
   const CONTEXT = [['alkohol', 'alkohol wczoraj'], ['infekcja', 'początek infekcji'], ['podróż', 'podróż, zmiana strefy czasowej']];
-  let S = null, storageOk = true, tab = 'dzis', ctx = {}, pendingConfirm = null, importData = null;
-  let fileQueue = [], fileDraft = null, viewAnalysisId = null, manualOpen = false, trenerOpen = false, trenerTopic = null, planEdit = null, importNote = null, busy = false, installEvt = null;
+  let S = null, brokenData = false, storageOk = true, tab = 'dzis', ctx = {}, pendingConfirm = null, importData = null;
+  let fullPlanOpen = false, fileQueue = [], fileDraft = null, viewAnalysisId = null, manualOpen = false, trenerOpen = false, trenerTopic = null, planEdit = null, importNote = null, busy = false, installEvt = null;
   const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync';
   const driveOn = () => !!SY && /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(GCID);
-  let meta = { on: false }, gTok = null, gExp = 0, gClient = null, gWait = null, gisP = null, loginBusy = false;
-  let syncing = false, syncAgain = false, syncTimer = null, syncedRun = false, saveCount = 0, syncErr = null, manualSync = false;
+  let meta = { on: false }, gTok = null, gExp = 0, gClient = null, gWait = null, gisP = null, loginBusy = false, autoHold = 0, updateReady = false;
+  let remoteCache = null, syncing = false, syncAgain = false, syncTimer = null, verifyTimer = null, syncedRun = false, saveCount = 0, syncErr = null, manualSync = false;
 
   // ---------- narzędzia ----------
+  const logo = '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M7 2l1.5 4.5L13 8l-4.5 1.5L7 14l-1.5-4.5L1 8l4.5-1.5z" fill="#1f9d63"/><path d="M12 12l8 7-8 7" fill="none" stroke="#1f9d63" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12l8 7-8 7" fill="none" stroke="#1f9d63" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/></svg>';
   const pad = (n) => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const dow = (iso) => DOW[new Date(iso + 'T00:00:00Z').getUTCDay()];
@@ -2494,21 +2577,37 @@ table.plan tr.editor td { background: var(--brand-soft); }
   }
 
   // ---------- zapis ----------
-  function load() { try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) { storageOk = false; return null; } }
-  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch (e) { storageOk = false; } }
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { storageOk = false; return null; }
+    if (!raw) return null;
+    let d = null;
+    try { d = SY.normalize(JSON.parse(raw)); } catch (e) { d = null; }
+    if (!d) { try { localStorage.setItem(KEY + '.uszkodzone', raw); localStorage.removeItem(KEY); } catch (e) { /* zostaje jak jest */ } brokenData = true; }
+    return d;
+  }
+  // localStorage mieści zwykle ok. 5 MB na stronę; długie analizy z zegarka zajmują najwięcej
+  const STORE_MAX = 5 * 1024 * 1024;
+  let storeBytes = 0;
+  function saveLocal() { try { const t = JSON.stringify(S); storeBytes = t.length; localStorage.setItem(KEY, t); storageOk = true; } catch (e) { storageOk = false; } }
+  const storePct = () => Math.round((storeBytes / STORE_MAX) * 100);
   function save() {
     saveLocal(); saveCount++;
-    if (meta.on && S) { if (!meta.dirty) { meta.dirty = true; saveMeta(); } scheduleSync(3000); }
+    if (signedIn() && S) { if (!meta.dirty) { meta.dirty = true; saveMeta(); } scheduleSync(3000); }
   }
   function normalizeState() { if (!S) return; S.weekPlans = S.weekPlans || {}; S.accepted = S.accepted || []; S.decided = S.decided || {}; S.predictions = S.predictions || []; S.races = S.races || []; S.mornings = S.mornings || []; }
   function newState(profile) {
     return { version: VERSION, created: today(), profile, sessions: [], mornings: [], races: [], predictions: [], accepted: [], decided: {}, weekPlans: {} };
   }
 
-  // ---------- Dysk Google: jeden plik z danymi, scalanie z innymi urządzeniami ----------
-  function loadMeta() { try { const m = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); return m && typeof m === 'object' ? m : { on: false }; } catch (e) { return { on: false }; } }
+  // ---------- konto Google i zapis na Dysku: jeden plik z danymi, scalanie z innymi urządzeniami ----------
+  // Bez serwera: token Google ważny ok. godzinę, trzymany tylko w pamięci. Nowy token wymaga dotknięcia ekranu,
+  // więc pobieram go przy pierwszym dotknięciu przycisku po otwarciu aplikacji i po wygaśnięciu (okno Google mignie).
+  function loadMeta() { try { const m = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); return m && typeof m === 'object' && !Array.isArray(m) ? m : { on: false }; } catch (e) { return { on: false }; } }
   function saveMeta() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(meta)); } catch (e) { /* brak zapisu */ } }
   const tokenOk = () => !!gTok && Date.now() < gExp - 60000;
+  const signedIn = () => driveOn() && meta.on;
+  const acctEmail = () => (meta.account && meta.account.email) || '';
   const gis = () => (window.google && window.google.accounts && window.google.accounts.oauth2) || null;
   function loadGis() {
     if (gis()) return Promise.resolve();
@@ -2524,34 +2623,58 @@ table.plan tr.editor td { background: var(--brand-soft); }
   const TOKEN_ERR = {
     popup_closed: 'Okno logowania Google zostało zamknięte. Dotknij jeszcze raz.',
     popup_failed_to_open: 'Przeglądarka zablokowała okno logowania Google. Zezwól tej stronie na wyskakujące okna i dotknij jeszcze raz.',
-    access_denied: 'Nie udzielono zgody na zapis na Dysku Google.',
+    access_denied: 'Nie udzielono zgody na zapis danych na Dysku Google.',
     timeout: 'Nie dostałem odpowiedzi od Google. Dotknij jeszcze raz.'
   };
+  const fail = (msg, code) => { const e = new Error(msg); e.code = code; return e; };
   function askToken(o, res, rej) {
     let timer = null;
     gWait = (r) => {
       clearTimeout(timer); gWait = null;
-      if (!r || r.error || !r.access_token) { rej(new Error(TOKEN_ERR[r && r.error] || 'Logowanie Google nie powiodło się. Dotknij jeszcze raz.')); return; }
-      if (o.hasGrantedAllScopes && !o.hasGrantedAllScopes(r, SY.SCOPE)) { rej(new Error('Bez zgody na pliki Dysku nie mogę zapisywać. Połącz jeszcze raz i zaznacz zgodę.')); return; }
+      if (!r || r.error || !r.access_token) { rej(fail(TOKEN_ERR[r && r.error] || 'Logowanie Google nie powiodło się. Dotknij jeszcze raz.', (r && r.error) || 'error')); return; }
+      if (o.hasGrantedAllScopes && !o.hasGrantedAllScopes(r, SY.SCOPE)) { rej(fail('Bez zgody na plik z danymi na Dysku nie mogę zapisywać. Zaloguj się jeszcze raz i zaznacz zgodę.', 'scope')); return; }
       gTok = r.access_token; gExp = Date.now() + (Number(r.expires_in) || 3600) * 1000; res();
     };
     try {
       if (!gClient) gClient = o.initTokenClient({ client_id: GCID, scope: SY.SCOPE, callback: (r) => { if (gWait) gWait(r); }, error_callback: (e) => { if (gWait) gWait({ error: (e && e.type) || 'error' }); } });
       timer = setTimeout(() => { if (gWait) gWait({ error: 'timeout' }); }, 120000);
-      gClient.requestAccessToken({ prompt: '' });
-    } catch (e) { gWait = null; clearTimeout(timer); rej(new Error('Logowanie Google nie powiodło się. Dotknij jeszcze raz.')); }
+      // znane konto: Google wybiera je sam i okno tylko mignie; pierwsze logowanie: wybór konta
+      gClient.requestAccessToken(acctEmail() ? { prompt: '', login_hint: acctEmail() } : { prompt: 'select_account' });
+    } catch (e) { gWait = null; clearTimeout(timer); rej(fail('Logowanie Google nie powiodło się. Dotknij jeszcze raz.', 'error')); }
   }
   // okno logowania musi się otworzyć od razu po dotknięciu, więc gdy biblioteka Google jest już wczytana, wołam ją bez czekania
   function requestToken() {
-    if (gWait) return Promise.reject(new Error('Logowanie Google już trwa. Dokończ je w otwartym oknie.'));
+    if (gWait) return Promise.reject(fail('Logowanie Google już trwa. Dokończ je w otwartym oknie.', 'busy'));
     const o = gis();
     if (o) return new Promise((res, rej) => askToken(o, res, rej));
-    return loadGis().then(() => new Promise((res, rej) => { const o2 = gis(); if (!o2) rej(new Error('Logowanie Google jest niedostępne.')); else askToken(o2, res, rej); }));
+    return loadGis().then(() => new Promise((res, rej) => { const o2 = gis(); if (!o2) rej(fail('Logowanie Google jest niedostępne.', 'error')); else askToken(o2, res, rej); }));
   }
   const driveClient = () => SY.drive({ fetch: (u, i) => fetch(u, i), token: () => gTok });
+  // token zawsze sprawdzam z kontem przypisanym do aplikacji: dane jednej osoby nie trafią na konto innej
+  async function ensureAccount() {
+    let acc;
+    try { acc = await driveClient().about(); } catch (e) {
+      if (e && e.code === 'auth') { gTok = null; throw fail('Google odrzucił logowanie. Dotknij Synchronizuj; jeśli to nie pomoże, wyloguj się w Profilu i zaloguj ponownie.', 'auth'); }
+      throw e;
+    }
+    if (acctEmail() && acctEmail() !== acc.email) {
+      gTok = null;
+      throw fail(`Wybrano konto ${acc.email}, a dane w tej aplikacji należą do konta ${acctEmail()}. Zaloguj się na ${acctEmail()} albo wyloguj się w Profilu.`, 'other');
+    }
+    if (!meta.account || meta.account.name !== acc.name || meta.account.email !== acc.email) { meta.account = acc; saveMeta(); }
+    return acc;
+  }
+  const signIn = () => requestToken().then(ensureAccount);
+  let verifySteps = [];
+  function planVerify(reset) {
+    if (reset) verifySteps = [6000 + Math.floor(Math.random() * 4000), 14000 + Math.floor(Math.random() * 6000)];
+    clearTimeout(verifyTimer); verifyTimer = null;
+    const ms = verifySteps.shift();
+    if (ms != null) verifyTimer = setTimeout(() => { verifyTimer = null; if (signedIn() && tokenOk() && !syncing) syncNow(); else verifySteps = []; }, ms);
+  }
   function scheduleSync(ms) {
     clearTimeout(syncTimer); syncTimer = null;
-    if (meta.on && tokenOk()) syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, ms);
+    if (signedIn() && tokenOk()) syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, ms);
     updateSyncUi();
   }
   function editing() {
@@ -2559,57 +2682,116 @@ table.plan tr.editor td { background: var(--brand-soft); }
     return !!(a && a.closest && a.closest('form') && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) || !!fileDraft || manualOpen || !!planEdit || trenerOpen;
   }
   async function syncNow() {
-    if (!S || !meta.on || !driveOn()) return;
+    if (!S || !signedIn()) return;
     if (syncing) { syncAgain = true; return; }
     if (!tokenOk()) { updateSyncUi(); return; }
     syncing = true; syncErr = null; updateSyncUi();
     const start = saveCount, snap = JSON.parse(JSON.stringify(S));
     let got = 0;
     try {
-      const r = await SY.syncOnce(driveClient(), meta.base || null, snap, meta.fileId || null);
+      const r = await SY.syncOnce(driveClient(), meta.base || null, snap, meta.fileId || null, remoteCache);
+      remoteCache = r.cache || null;
       got = r.stats.fromRemote + r.stats.duplicates;
       if (saveCount !== start) { S = SY.merge3(SY.snapshot(snap), S, r.state).state; syncAgain = true; } else S = r.state;
       normalizeState(); saveLocal();
       Object.assign(meta, { fileId: r.fileId, base: r.base, lastSync: Date.now(), dirty: saveCount !== start });
       syncedRun = true;
+      // Dysk nie ma zapisu warunkowego: dwa urządzenia zapisujące w tej samej chwili mogą się nadpisać.
+      // Po każdym zapisie sprawdzam plik jeszcze raz po kilku sekundach; brakujące wpisy wracają (scalanie bez śladu usunięcia).
+      // Dwie kontrole (ok. 8 s i 25 s po zapisie), żeby oba urządzenia zobaczyły wynik scalenia drugiego.
+      planVerify(r.uploaded);
     } catch (e) {
       const fresh = gExp - Date.now() > 3300000; // token sprzed kilku minut, a Dysk go odrzuca: to nie jest zwykłe wygaśnięcie
-      if (e && e.code === 'auth') { gTok = null; if (fresh) syncErr = 'Google odrzucił logowanie. Dotknij Synchronizuj; jeśli to nie pomoże, odłącz Dysk w Profilu i połącz go ponownie.'; }
+      if (e && e.code === 'auth') { gTok = null; if (fresh) syncErr = 'Google odrzucił logowanie. Dotknij Synchronizuj; jeśli to nie pomoże, wyloguj się w Profilu i zaloguj ponownie.'; }
       else syncErr = (e && e.message) || 'Synchronizacja nie powiodła się.';
     }
     syncing = false; manualSync = false; saveMeta();
     if (got && !editing()) render(); else updateSyncUi();
-    if (got) toast('Pobrano zmiany z Dysku Google');
+    if (got) toast('Pobrano zmiany z innego urządzenia');
     if (syncAgain) { syncAgain = false; scheduleSync(1000); }
   }
+  // po zalogowaniu bez danych na tym urządzeniu: dane z konta albo nowy profil
   async function loadFromDrive() {
     syncing = true; syncErr = null; updateSyncUi();
     try {
       const p = await SY.pull(driveClient(), meta.fileId || null);
-      meta = { on: true, fileId: p.loc.id || null };
+      meta.fileId = p.loc.id || null;
       if (p.remote) {
+        remoteCache = p.version != null ? { id: p.loc.id, version: p.version, state: JSON.parse(JSON.stringify(p.remote)) } : null;
         S = p.remote; normalizeState(); saveLocal();
         Object.assign(meta, { base: SY.snapshot(S), lastSync: Date.now(), dirty: false });
-        tab = 'dzis'; toast('Dane wczytane z Dysku Google');
-      } else toast('Na Dysku Google nie ma jeszcze danych SKADRA. Wypełnij profil, a zapiszę go na Dysku.', 6000);
+        tab = 'dzis'; toast('Dane wczytane z Twojego konta');
+      }
       syncedRun = true;
-    } catch (e) { if (e && e.code === 'auth') gTok = null; syncErr = (e && e.message) || 'Wczytanie z Dysku nie powiodło się.'; }
+    } catch (e) { if (e && e.code === 'auth') gTok = null; syncErr = (e && e.message) || 'Wczytanie danych z konta nie powiodło się.'; }
     syncing = false; saveMeta(); render();
   }
-  function syncClick(connect) {
+  // przycisk „Zaloguj się przez Google”: z ekranu startowego albo z Profilu (wtedy dane z urządzenia trafiają na konto)
+  function loginClick() {
     if (!driveOn() || loginBusy) return;
-    syncErr = null;
-    manualSync = true;
-    const go = () => { if (connect && !meta.on) { meta = { on: true }; saveMeta(); } if (S) syncNow(); else loadFromDrive(); };
-    if (tokenOk()) { go(); return; }
-    loginBusy = true; updateSyncUi();
-    requestToken().then(() => { loginBusy = false; go(); }, (e) => { loginBusy = false; manualSync = false; syncErr = e.message; updateSyncUi(); });
+    syncErr = null; loginBusy = true; manualSync = true; updateSyncUi();
+    signIn().then(() => {
+      loginBusy = false;
+      meta = { on: true, account: meta.account }; saveMeta();
+      if (S) { meta.dirty = true; saveMeta(); syncNow().then(() => { if (!syncErr) toast(`Zalogowano jako ${acctEmail()}. Dane z tego urządzenia są na koncie.`, 4000); }); render(); }
+      else loadFromDrive();
+    }, (e) => { loginBusy = false; manualSync = false; syncErr = e.message; if (e.code === 'other') { gTok = null; } updateSyncUi(); });
   }
-  function driveOff() {
+  // „Synchronizuj” (tylko po błędzie albo w Profilu)
+  function syncClick() {
+    if (!signedIn() || loginBusy) return;
+    syncErr = null; manualSync = true;
+    if (tokenOk()) { syncNow(); return; }
+    loginBusy = true; updateSyncUi();
+    signIn().then(() => { loginBusy = false; syncNow(); }, (e) => { loginBusy = false; manualSync = false; syncErr = e.message; autoHold = Date.now() + 600000; updateSyncUi(); });
+  }
+  // Pierwsze dotknięcie przycisku po otwarciu aplikacji (i po wygaśnięciu tokenu) loguje w tle i synchronizuje.
+  // Pomijam dotknięcia, które same potrzebują „gestu” przeglądarki (wybór pliku, instalacja, kopiowanie) i przyciski logowania.
+  const AUTO_SKIP = 'input, select, textarea, label, a[href], [data-act="install"], [data-act="trener-copy"], [data-act="login"], [data-act="sync"], [data-act="logout-go"], [data-act="logout-force"], [data-act="delete-account-go"], [data-act="export"]';
+  function autoSignIn(ev) {
+    if (!signedIn() || tokenOk() || gWait || loginBusy || syncing || Date.now() < autoHold || !gis()) return;
+    const t = ev.target;
+    if (!t || !t.closest || !t.closest('button, summary') || t.closest(AUTO_SKIP)) return;
+    autoHold = Date.now() + 30000; loginBusy = true;
+    signIn().then(() => { loginBusy = false; syncErr = null; autoHold = 0; syncNow(); }, (e) => {
+      loginBusy = false; autoHold = Date.now() + 600000; // nie otwieram okna Google przy każdym dotknięciu
+      syncErr = e.code === 'popup_closed' ? 'Synchronizacja wstrzymana: okno Google zostało zamknięte. Dotknij Synchronizuj.' : e.message;
+      updateSyncUi();
+    });
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function flushSync() {
+    for (let i = 0; i < 80 && (syncing || meta.dirty) && !syncErr; i++) { if (!syncing) await syncNow(); else await sleep(250); }
+    return !meta.dirty && !syncErr;
+  }
+  function clearDevice() {
     const t = gTok, o = gis();
-    meta = { on: false }; saveMeta(); gTok = null; syncErr = null; syncedRun = false; clearTimeout(syncTimer);
-    if (t && o && o.revoke) { try { o.revoke(t, () => {}); } catch (e) { /* zgoda zostanie, Google usunie ją po czasie */ } }
-    pendingConfirm = null; render(); toast('Dysk Google odłączony. Plik na Dysku zostaje.', 4000);
+    if (t && o && o.revoke) { try { o.revoke(t, () => {}); } catch (e) { /* zgoda wygaśnie sama */ } }
+    try { localStorage.removeItem(KEY); } catch (e) { /* brak zapisu */ }
+    meta = { on: false }; saveMeta(); gTok = null; gClient = null; syncErr = null; syncedRun = false; clearTimeout(syncTimer); clearTimeout(verifyTimer); verifySteps = []; remoteCache = null;
+    S = null; pendingConfirm = null; tab = 'dzis'; viewAnalysisId = null; fileDraft = null; fileQueue = []; manualOpen = false; planEdit = null; trenerOpen = false;
+  }
+  // Wylogowanie: najpierw zapis ostatnich zmian na koncie, potem dane znikają z tego urządzenia (zostają na koncie)
+  async function logoutGo(force) {
+    if (!force && meta.dirty) {
+      loginBusy = !tokenOk(); manualSync = true; updateSyncUi();
+      try { if (!tokenOk()) await signIn(); } catch (e) { syncErr = e.message; }
+      loginBusy = false;
+      const ok = !syncErr && await flushSync();
+      if (!ok) { pendingConfirm = 'logout-force'; render(); return; }
+    }
+    clearDevice(); render(); toast('Wylogowano. Dane zostały na Twoim koncie Google.', 4000);
+  }
+  // Usunięcie konta SKADRA: plik z danymi do kosza na Dysku Google, potem wylogowanie
+  async function deleteAccountGo() {
+    loginBusy = !tokenOk(); updateSyncUi();
+    try {
+      if (!tokenOk()) await signIn();
+      loginBusy = false; syncing = true; updateSyncUi();
+      const dr = driveClient(), loc = await dr.locate(meta.fileId || null);
+      for (const id of [loc.id].concat(loc.extras)) if (id) await dr.trash(id);
+      syncing = false; clearDevice(); render(); toast('Dane usunięte z konta. Plik jest w koszu na Dysku Google.', 5000);
+    } catch (e) { loginBusy = false; syncing = false; syncErr = e.message; render(); }
   }
   function when(ms) {
     if (!ms) return '';
@@ -2617,46 +2799,69 @@ table.plan tr.editor td { background: var(--brand-soft); }
     return iso === today() ? `dziś o ${t}` : `${fmtDate(iso).slice(0, 5)} o ${t}`;
   }
   function syncStatus() {
-    if (loginBusy) return { text: 'Łączę z kontem Google. Dokończ logowanie w oknie Google.', busy: true };
-    if (syncing) return { text: 'Synchronizuję z Dyskiem Google…', busy: true };
+    if (loginBusy) return { text: 'Łączę z kontem Google…', busy: true };
+    if (syncing) return { text: 'Synchronizuję z kontem Google…', busy: true };
     if (syncErr) return { text: syncErr, warn: true, btn: true };
-    if (!tokenOk()) {
-      if (!syncedRun) return { text: 'Dysk Google: dotknij Synchronizuj, aby pobrać zmiany z innych urządzeń i zapisać nowe.', btn: true };
-      if (meta.dirty) return { text: 'Zmiany czekają na zapis na Dysku Google. Google prosi o ponowne dotknięcie mniej więcej co godzinę.', btn: true };
-    }
-    if (meta.dirty) return { text: 'Zapisuję zmiany na Dysku Google…' };
-    return { text: meta.lastSync ? `Zapisane na Dysku Google ${when(meta.lastSync)}.` : 'Dysk Google połączony.', ok: true };
+    if (!tokenOk() && meta.dirty) return { text: 'Zmiany zapiszą się na koncie po najbliższym dotknięciu przycisku w aplikacji.' };
+    if (!tokenOk() && !syncedRun) return { text: meta.lastSync ? `Ostatnia synchronizacja ${when(meta.lastSync)}. Następna przy najbliższym dotknięciu przycisku.` : 'Synchronizacja ruszy przy najbliższym dotknięciu przycisku.' };
+    if (meta.dirty) return { text: 'Zapisuję zmiany na koncie…' };
+    return { text: meta.lastSync ? `Zsynchronizowano ${when(meta.lastSync)}.` : 'Konto połączone.', ok: true };
   }
   function syncBox() {
-    if (!driveOn() || !meta.on || !S) return '<div data-sync-box hidden></div>';
+    if (!signedIn() || !S) return '<div data-sync-box hidden></div>';
     const st = syncStatus();
     if (!st.btn && !(st.busy && (manualSync || loginBusy))) return '<div data-sync-box hidden></div>';
-    return `<section class="card notice${st.warn ? ' warn' : ''}" data-sync-box><span>${esc(st.text)}</span>${st.btn ? ' <button class="btn small" data-act="sync">Synchronizuj</button>' : ''}</section>`;
+    return `<section class="card notice${st.warn ? ' warn' : ''}" data-sync-box role="status"><span>${esc(st.text)}</span>${st.btn ? ' <button class="btn small" data-act="sync">Synchronizuj</button>' : ''}</section>`;
   }
-  function driveCard() {
+  const initial = (a) => esc(((a && (a.name || a.email)) || '?').trim().charAt(0).toUpperCase());
+  function accountCard() {
     if (!driveOn()) return '<div data-sync-card hidden></div>';
     if (!meta.on) {
-      return `<section class="card" data-sync-card><h2>Zapis na Dysku Google</h2>
-        <p class="hint">Po połączeniu każda zmiana zapisuje się w pliku ${SY.FILE_NAME} na Twoim Dysku Google. Na drugim urządzeniu połącz ten sam Dysk, a dane z obu się połączą. Aplikacja widzi tylko pliki, które sama utworzy.</p>
-        ${syncErr ? `<p class="notice warn">${esc(syncErr)}</p>` : ''}
-        <div class="row"><button class="btn small" data-act="drive-connect" ${loginBusy ? 'disabled' : ''}>${loginBusy ? 'Łączę…' : 'Połącz z Dyskiem Google'}</button></div></section>`;
+      return `<section class="card" data-sync-card><h2>Konto</h2>
+        <p class="hint">Używasz SKADRA bez konta: dane są tylko w tej przeglądarce. Zaloguj się przez Google, a dane z tego urządzenia zapiszą się na Twoim koncie i będą na każdym urządzeniu, na którym się zalogujesz.</p>
+        ${syncErr ? `<p class="notice warn" role="alert">${esc(syncErr)}</p>` : ''}
+        <div class="row"><button class="btn" data-act="login" ${loginBusy ? 'disabled' : ''}>${loginBusy ? 'Łączę…' : 'Zaloguj się przez Google'}</button></div></section>`;
     }
-    const st = syncStatus();
-    return `<section class="card" data-sync-card><h2>Zapis na Dysku Google</h2>
-      <p class="${st.warn ? 'notice warn' : 'hint'}">${esc(st.text)}</p>
-      <p class="hint">Plik: ${SY.FILE_NAME}. Po otwarciu aplikacji i mniej więcej co godzinę Google prosi o dotknięcie „Synchronizuj”; w tym czasie każda zmiana zapisuje się sama.</p>
-      <div class="row"><button class="btn small" data-act="sync" ${st.busy ? 'disabled' : ''}>Synchronizuj teraz</button> <button class="btn ghost small" data-act="drive-off">Odłącz</button></div></section>`;
+    const st = syncStatus(), a = meta.account || {};
+    const confirm = pendingConfirm === 'logout' ? `<div class="notice warn"><p>Wylogować? Dane znikną z tego urządzenia, a zostaną na Twoim koncie Google. ${meta.dirty ? 'Najpierw zapiszę ostatnie zmiany na koncie.' : ''}</p><div class="row"><button class="btn danger" data-act="logout-go">Wyloguj</button><button class="btn ghost" data-act="cancel">Anuluj</button></div></div>`
+      : pendingConfirm === 'logout-force' ? `<div class="notice warn" role="alert"><p>Nie udało się zapisać ostatnich zmian na koncie${syncErr ? ': ' + esc(syncErr) : '.'} Pobierz kopię danych albo spróbuj później. Wylogowanie teraz usunie te zmiany.</p><div class="row"><button class="btn" data-act="export">Pobierz kopię danych</button><button class="btn danger" data-act="logout-force">Wyloguj mimo to</button><button class="btn ghost" data-act="cancel">Anuluj</button></div></div>` : '';
+    return `<section class="card" data-sync-card><h2>Konto</h2>
+      <div class="acct"><span class="avatar" aria-hidden="true">${initial(a)}</span><div class="who">${a.name ? `<b>${esc(a.name)}</b>` : ''}<span>${a.email ? esc(a.email) : 'Konto Google'}</span></div></div>
+      <p class="${st.warn ? 'notice warn' : 'hint'}" role="status">${esc(st.text)}</p>
+      <p class="hint">Dane są w pliku ${SY.FILE_NAME} na Twoim Dysku Google i w tej przeglądarce. Każda zmiana zapisuje się sama. Aplikacja widzi tylko ten jeden plik.</p>
+      ${confirm}
+      <div class="row"><button class="btn ghost" data-act="sync" ${st.busy ? 'disabled' : ''}>Synchronizuj teraz</button>${pendingConfirm === 'logout' || pendingConfirm === 'logout-force' ? '' : '<button class="btn ghost" data-act="ask" data-what="logout">Wyloguj</button>'}</div></section>`;
   }
+  const logoBig = () => logo.replace('width="34" height="34"', 'width="64" height="64"');
+  // ekran startowy: logowanie, tryb bez konta, kopia z pliku
   function viewStart() {
-    const busyNow = syncing || loginBusy, linked = meta.on && syncedRun;
-    return `<section class="card" data-sync-start><h2>Masz już dane SKADRA?</h2>
-      <p class="hint">Wczytaj je z Dysku Google albo z pliku kopii. Jeśli zaczynasz, wypełnij profil poniżej.</p>
-      ${syncErr ? `<p class="notice warn">${esc(syncErr)}</p>` : ''}${linked ? '<p class="notice">Dysk Google połączony. Po zapisaniu profilu dane zapiszą się na Dysku.</p>' : ''}
-      <div class="row">${driveOn() && !linked ? `<button class="btn small" data-act="drive-load" ${busyNow ? 'disabled' : ''}>${busyNow ? 'Wczytuję…' : 'Wczytaj z Dysku Google'}</button> ` : ''}<label class="btn ghost small" style="display:inline-block">Wczytaj kopię z pliku<input type="file" accept=".json,application/json" data-act="import" hidden></label></div></section>`;
+    const importBtn = '<label class="btn ghost file-btn">Wczytaj kopię z pliku<input type="file" accept=".json,application/json" data-act="import" hidden></label>';
+    if (!driveOn() || meta.guest) {
+      return `<section class="card" data-sync-start><h2>Masz już dane SKADRA?</h2><p class="hint">Wczytaj kopię z pliku. Jeśli zaczynasz, wypełnij profil poniżej.${meta.guest ? ' Dane zostaną tylko w tej przeglądarce.' : ''}</p>
+        <div class="row">${importBtn}${driveOn() ? '<button class="btn ghost" data-act="welcome">Wróć do logowania</button>' : ''}</div></section>`;
+    }
+    if (meta.on) {
+      const busyNow = syncing || loginBusy;
+      return `<section class="card" data-sync-start><div class="acct"><span class="avatar" aria-hidden="true">${initial(meta.account)}</span><div class="who"><b>Zalogowano</b><span>${esc(acctEmail() || 'Konto Google')}</span></div></div>
+        ${syncErr ? `<p class="notice warn" role="alert">${esc(syncErr)}</p>` : ''}${busyNow ? '<p class="hint" role="status">Wczytuję dane z Twojego konta…</p>' : syncedRun && !syncErr ? '<p class="hint">Na Twoim koncie nie ma jeszcze danych SKADRA. Wypełnij profil poniżej, a zapiszę go na koncie.</p>' : '<div class="row"><button class="btn" data-act="drive-load">Wczytaj dane z konta</button></div>'}
+        <div class="row"><button class="btn ghost" data-act="ask" data-what="logout">To nie moje konto: wyloguj</button></div>
+        ${pendingConfirm === 'logout' ? '<div class="notice warn"><p>Wylogować?</p><div class="row"><button class="btn danger" data-act="logout-go">Wyloguj</button><button class="btn ghost" data-act="cancel">Anuluj</button></div></div>' : ''}</section>`;
+    }
+    return `<section class="card login" data-sync-start>
+      <div class="login-logo">${logoBig()}</div>
+      <h1>SKADRA</h1><p class="lead">Trener biegowy, który uczy się Ciebie z każdym treningiem.</p>
+      ${syncErr ? `<p class="notice warn" role="alert">${esc(syncErr)}</p>` : ''}
+      <button class="btn block" data-act="login" ${loginBusy ? 'disabled' : ''}>${loginBusy ? 'Łączę z Google…' : 'Zaloguj się przez Google'}</button>
+      <p class="hint">Dane zapisują się w jednym pliku na Twoim Dysku Google, więc masz je na każdym urządzeniu. Aplikacja nie widzi innych plików na Dysku.</p>
+      <div class="or"><span>albo</span></div>
+      <button class="btn ghost block" data-act="guest">Używaj bez konta</button>
+      <p class="hint">Dane zostaną tylko w tej przeglądarce. Zalogować się możesz później w Profilu.</p>
+      <div class="row center">${importBtn}</div>
+      <p class="legal"><a href="privacy.html">Prywatność i zasady</a></p></section>`;
   }
   function updateSyncUi() {
     document.querySelectorAll('[data-sync-box]').forEach((el) => { el.outerHTML = syncBox(); });
-    document.querySelectorAll('[data-sync-card]').forEach((el) => { el.outerHTML = driveCard(); });
+    document.querySelectorAll('[data-sync-card]').forEach((el) => { el.outerHTML = accountCard(); });
     document.querySelectorAll('[data-sync-start]').forEach((el) => { el.outerHTML = viewStart(); });
   }
 
@@ -2917,9 +3122,12 @@ table.plan tr.editor td { background: var(--brand-soft); }
   const workoutText = (w) => w.steps.map((x) => (x.loop ? `${x.loop} × [${x.items.map(stepText).join(', ')}]` : stepText(x))).join('; ');
 
   // ---------- obliczenia na ekran ----------
+  // obliczenia silnika tylko po zmianie danych albo dnia (przełączanie zakładek bez przeliczania historii)
+  let ctxS = null, ctxGen = -1, ctxDay = '';
+  function computeIfChanged() { if (ctxS !== S || ctxGen !== saveCount || ctxDay !== today()) compute(); }
   function compute() {
     const t = today();
-    ctx = { t };
+    ctx = { t }; ctxS = S; ctxGen = saveCount; ctxDay = t;
     ctx.learner = buildLearner();
     ctx.pc = LR.personalConfig(ctx.learner);
     const sess = S.sessions.map(loadSession);
@@ -2937,7 +3145,6 @@ table.plan tr.editor td { background: var(--brand-soft); }
   }
 
   // ---------- widoki ----------
-  const logo = '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M7 2l1.5 4.5L13 8l-4.5 1.5L7 14l-1.5-4.5L1 8l4.5-1.5z" fill="#1f9d63"/><path d="M12 12l8 7-8 7" fill="none" stroke="#1f9d63" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12l8 7-8 7" fill="none" stroke="#1f9d63" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/></svg>';
   function header() {
     const tabs = [['dzis', 'Dziś'], ['plan', 'Plan'], ['postep', 'Postęp'], ['profil', 'Profil']];
     return `<div class="bar"><div class="logo">${logo}<div>SKADRA<br><small>trener biegowy</small></div></div>` +
@@ -3164,10 +3371,15 @@ table.plan tr.editor td { background: var(--brand-soft); }
   function viewRecent() {
     const list = S.sessions.slice().sort(byDate).reverse().slice(0, 8);
     if (!list.length) return '';
-    return `<section class="card"><details data-keep="recent"><summary class="h2">Ostatnie treningi (${list.length})</summary><div class="tablewrap"><table><thead><tr><th>Data</th><th>Rodzaj</th><th>Min</th><th>Km</th><th>RPE</th><th></th></tr></thead><tbody>
-      ${list.map((s) => `<tr><td>${fmtDate(s.date)}</td><td>${esc(TYPE[s.type] || s.type)}</td><td>${s.minutes || ''}</td><td>${s.km != null ? dec(s.km) : ''}</td><td>${s.rpe != null ? String(s.rpe).replace('.', ',') + (s.rpeEstimated ? '*' : '') : ''}</td>
-        <td>${s.analysis ? `<button class="btn small" data-act="open-analysis" data-id="${s.id}">Analiza</button> ` : ''}${pendingConfirm === 'del-' + s.id ? `<button class="btn danger small" data-act="del-session" data-id="${s.id}">Usuń na pewno</button>` : `<button class="btn ghost small" data-act="ask" data-what="del-${s.id}">Usuń</button>`}</td></tr>`).join('')}
-      </tbody></table></div></details></section>`;
+    const est = list.some((s) => s.rpeEstimated);
+    return `<section class="card"><details data-keep="recent"><summary class="h2">Ostatnie treningi (${list.length})</summary><ul class="recent">
+      ${list.map((s) => {
+        const id = esc(s.id), bits = [fmtDate(s.date), s.minutes ? `${esc(s.minutes)} min` : '', s.km != null ? `${dec(s.km)} km` : '', s.rpe != null ? `RPE ${esc(String(s.rpe).replace('.', ','))}${s.rpeEstimated ? '*' : ''}` : ''].filter(Boolean).join(' · ');
+        const ask = pendingConfirm === 'del-' + s.id;
+        return `<li class="rc"><div class="rc-main"><b>${esc(TYPE[s.type] || s.type)}</b><span class="rc-meta">${bits}</span></div>
+          ${ask ? '' : `<div class="rc-act">${s.analysis ? `<button class="btn ghost small" data-act="open-analysis" data-id="${id}">Analiza</button>` : ''}<button class="btn ghost small del" data-act="ask" data-what="del-${id}" aria-label="Usuń trening z ${fmtDate(s.date)}">Usuń</button></div>`}
+          ${ask ? `<div class="notice warn" role="alert"><p>Usunąć ten trening? Tego nie da się cofnąć.</p><div class="row"><button class="btn danger small" data-act="del-session" data-id="${id}">Usuń na pewno</button><button class="btn ghost small" data-act="cancel">Anuluj</button></div></div>` : ''}</li>`;
+      }).join('')}</ul>${est ? '<p class="hint" style="margin-top:8px">* RPE szacowane z rodzaju treningu.</p>' : ''}</details></section>`;
   }
 
   function viewDzis() {
@@ -3228,13 +3440,16 @@ table.plan tr.editor td { background: var(--brand-soft); }
     if (weeks.length) {
       const title = goal ? `Cały plan do startu: ${esc(distName(goal.distKm))}, ${fmtDate(goal.date)}` : 'Plan na 8 tygodni (bez celu startowego)';
       const longest = Math.max(...weeks.map((x) => (x.sessions.find((y) => y.type === 'dlugi') || { km: 0 }).km));
-      html += `<section class="card"><h2>${title}</h2>
-        <p class="hint">To prognoza: ${weeks.length} tyg. z datami. Co tydzień aplikacja przelicza kolejny tydzień z Twoich danych (gotowość, obciążenie, zaakceptowane zmiany), więc liczby mogą się zmieniać. Kilometraż rośnie o ok. 5% w tygodniach progresji, co 4. tydzień lżejszy.${goal && goal.distKm > 30 ? ` Najdłuższy bieg w prognozie: ${dec(longest)} km; dłuższe wymagają większego kilometrażu tygodniowego (długi bieg to najwyżej 30% tygodnia, a od 64 km 25%, zawsze najwyżej 150 min).` : ''}</p>
+      html += `<section class="card" id="full-plan"><h2>${title}</h2>
+        <p class="hint">${weeks.length} tyg. do ${goal ? 'startu' : 'końca prognozy'}, najdłuższy bieg ok. ${dec(longest)} km.</p>
+        <button class="btn ghost plan-more" data-act="full-plan" aria-expanded="${fullPlanOpen}" aria-controls="full-plan-body">${fullPlanOpen ? 'Ukryj cały plan' : `Pokaż cały plan (${weeks.length} tyg.)`}</button>`;
+      if (fullPlanOpen) html += `<div id="full-plan-body"><p class="hint" style="margin-top:12px">To prognoza: ${weeks.length} tyg. z datami. Co tydzień aplikacja przelicza kolejny tydzień z Twoich danych (gotowość, obciążenie, zaakceptowane zmiany), więc liczby mogą się zmieniać. Kilometraż rośnie o ok. 5% w tygodniach progresji, co 4. tydzień lżejszy.${goal && goal.distKm > 30 ? ` Najdłuższy bieg w prognozie: ${dec(longest)} km; dłuższe wymagają większego kilometrażu tygodniowego (długi bieg to najwyżej 30% tygodnia, a od 64 km 25%, zawsze najwyżej 150 min).` : ''}</p>
         ${weeks.map((x, i) => {
           const wk = i === 0 && nextStored ? nextStored : x;
           const flags = [wk.controlRace, wk.testWindow ? 'okno testu: ' + wk.testWindow : null].filter(Boolean);
           return `<details class="wk"${i === 0 ? ' open' : ''}><summary>${weekSummary(wk)}${wk.edited ? ' · zmieniony' : ''}</summary>${flags.length ? `<p class="hint" style="margin:6px 0">${esc(cap(flags.join('; ')))}.</p>` : ''}${(wk.notes || []).map((n) => `<p class="hint" style="margin:6px 0">${esc(cap(n))}${/\.$/.test(n) ? '' : '.'}</p>`).join('')}${(wk.warnings || []).map((n) => `<p class="notice warn">${esc(n)}</p>`).join('')}${weekTable(wk, i === 0)}</details>`;
-        }).join('')}</section>`;
+        }).join('')}</div>`;
+      html += '</section>';
     }
     const past = Object.keys(S.weekPlans).filter((k) => U.dayNum(k) < U.dayNum(w.mon)).sort().reverse().slice(0, 8);
     if (past.length) {
@@ -3339,7 +3554,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
 
   function viewProfil() {
     const p = S.profile, zs = ctx.zones.sys;
-    return viewOnboarding(p) + `<section class="card"><h2>Strefy tętna</h2>${p.hrBroken ? '<p class="notice warn">Czujnik tętna oznaczony jako niesprawny: tętno nie jest używane w analizie ani w nauce.</p>' : ''}
+    return accountCard() + viewOnboarding(p) + `<section class="card"><h2>Strefy tętna</h2>${p.hrBroken ? '<p class="notice warn">Czujnik tętna oznaczony jako niesprawny: tętno nie jest używane w analizie ani w nauce.</p>' : ''}
       <form data-form="zones"><div class="grid">
         ${field('System stref', `<select name="zoneSystem"><option value="hrmax" ${zs === 'hrmax' ? 'selected' : ''}>% tętna maksymalnego</option><option value="hrr" ${zs === 'hrr' ? 'selected' : ''}>% rezerwy tętna (Karvonen)</option><option value="lthr" ${zs === 'lthr' ? 'selected' : ''}>% progu mleczanowego (Friel)</option></select>`)}
         ${field('Tętno spoczynkowe', `<input type="number" name="hrrest" min="25" max="120" value="${esc(p.hrrest)}">`, 'dla rezerwy tętna')}
@@ -3347,13 +3562,15 @@ table.plan tr.editor td { background: var(--brand-soft); }
       </div><div class="row"><button class="btn small" type="submit">Zapisz strefy</button></div></form></section>
       ${viewInstall()}
       <section class="card"><h2>Import ze Stravy</h2><p class="hint">Działa na darmowym i płatnym koncie. Na stronie Strava.com: Ustawienia, zakładka Moje konto, „Pobierz swoje konto” i prośba o archiwum. Link do pliku ZIP przychodzi e-mailem (nazwy w polskiej wersji Stravy mogą się nieco różnić). Potem przeciągnij ten ZIP na ekran Dziś albo wybierz go przyciskiem „Wczytaj plik z zegarka”. Wczytuję biegi z ostatnich 90 dni.</p></section>
-      ${driveCard()}
-      <section class="card"><h2>Twoje dane</h2><p class="hint">${meta.on && driveOn() ? 'Dane są w tej przeglądarce i w pliku na Twoim Dysku Google.' : 'Dane są tylko w tej przeglądarce i na tym urządzeniu.'} Kopia w pliku to zapas albo sposób na przeniesienie danych bez Dysku: pobierz ją tutaj i wczytaj na ekranie startowym drugiego urządzenia.</p>
+      <section class="card"><h2>Twoje dane</h2><p class="hint">${signedIn() ? 'Dane są na Twoim koncie Google i w tej przeglądarce.' : 'Dane są tylko w tej przeglądarce i na tym urządzeniu.'} Kopia w pliku to zapas albo sposób na przeniesienie danych bez konta.</p>
+        <p class="hint">Zajęte miejsce w przeglądarce: ${dec(storeBytes / 1048576, 1)} MB z ok. 5 MB (${storePct()}%).</p>
         <div class="row"><button class="btn small" data-act="export">Pobierz kopię danych</button>
-        <label class="btn ghost small" style="display:inline-block">Wczytaj kopię<input type="file" accept=".json,application/json" data-act="import" hidden></label>
-        ${pendingConfirm === 'reset' ? '<button class="btn danger small" data-act="reset">Usuń wszystko na pewno</button>' : '<button class="btn ghost small" data-act="ask" data-what="reset">Usuń wszystkie dane</button>'}</div>
-        ${pendingConfirm === 'reset' ? `<p class="notice warn">Usuwam dane z tego urządzenia.${meta.on ? ' Dysk Google zostanie odłączony, a plik na Dysku zostaje: usuniesz go na Dysku albo wczytasz z powrotem.' : ''}</p>` : ''}
-        ${pendingConfirm === 'import' && importData ? '<p class="notice warn">Wczytana kopia zastąpi obecne dane. <button class="btn danger small" data-act="import-confirm">Zastąp</button> <button class="btn ghost small" data-act="cancel">Anuluj</button></p>' : ''}
+        <label class="btn ghost small file-btn">Wczytaj kopię<input type="file" accept=".json,application/json" data-act="import" hidden></label>
+        ${signedIn() ? (pendingConfirm === 'delete-account' ? '' : '<button class="btn ghost small" data-act="ask" data-what="delete-account">Usuń dane z konta</button>') : pendingConfirm === 'reset' ? '<button class="btn danger small" data-act="reset">Usuń wszystko na pewno</button>' : '<button class="btn ghost small" data-act="ask" data-what="reset">Usuń wszystkie dane</button>'}</div>
+        ${pendingConfirm === 'reset' ? '<p class="notice warn">Usuwam wszystkie dane SKADRA z tej przeglądarki. Tego nie da się cofnąć; jeśli chcesz zachować dane, najpierw pobierz kopię.</p>' : ''}
+        ${pendingConfirm === 'delete-account' ? `<div class="notice warn" role="alert"><p>Usuwam plik ${SY.FILE_NAME} z Twojego Dysku Google (trafi do kosza Dysku) i dane z tej przeglądarki, potem wyloguję. Na innych urządzeniach wyloguj się też, inaczej zapiszą dane na koncie ponownie.</p><div class="row"><button class="btn danger small" data-act="delete-account-go">Usuń dane z konta</button><button class="btn ghost small" data-act="cancel">Anuluj</button></div></div>` : ''}
+        ${pendingConfirm === 'import' && importData ? `<div class="notice warn"><p>Wczytana kopia zastąpi obecne dane${signedIn() ? ', także na Twoim koncie i innych urządzeniach' : ''}.</p><div class="row"><button class="btn danger small" data-act="import-confirm">Zastąp</button><button class="btn ghost small" data-act="cancel">Anuluj</button></div></div>` : ''}
+        <p class="legal"><a href="privacy.html">Prywatność i zasady</a></p>
       </section>`;
   }
 
@@ -3601,18 +3818,35 @@ table.plan tr.editor td { background: var(--brand-soft); }
     // rozwinięte listy zostają rozwinięte po odświeżeniu (np. „Usuń” w ostatnich treningach, zmiany z Dysku)
     const keepOpen = Array.from(main.querySelectorAll('details[data-keep][open]')).map((d) => d.getAttribute('data-keep'));
     // skrypt Google tylko u osób, które połączyły Dysk; pierwsze połączenie wczytuje go po dotknięciu przycisku
-    if (driveOn() && meta.on) loadGis().catch(() => { /* wczytam przy dotknięciu */ });
-    if (!S) { main.innerHTML = viewStart() + viewOnboarding(); return; }
-    compute();
-    const warn = storageOk ? '' : '<section class="card notice warn">Ta przeglądarka nie zapisuje danych. Pobierz kopię danych po każdym treningu (zakładka Profil).</section>';
-    const sa = viewAnalysisId && S.sessions.find((x) => x.id === viewAnalysisId);
-    if (viewAnalysisId && !sa) viewAnalysisId = null;
-    main.innerHTML = warn + (sa ? viewAnalysis(sa) : ({ dzis: viewDzis, plan: viewPlan, postep: viewPostep, profil: viewProfil }[tab])()) + (trenerOpen ? viewTrener() : '');
-    keepOpen.forEach((k) => { const d = main.querySelector(`details[data-keep="${k}"]`); if (d) d.open = true; });
+    // biblioteka Google: u zalogowanych oraz na ekranach z przyciskiem logowania (okno Google musi otworzyć się od razu po dotknięciu)
+    if (signedIn() || (driveOn() && !meta.on && (!S ? !meta.guest : tab === 'profil'))) loadGis().catch(() => { /* wczytam przy dotknięciu */ });
+    const broken = brokenData ? '<section class="card notice warn" role="alert">Zapisane dane w tej przeglądarce były uszkodzone, więc ich nie wczytałem. Kopia została w pamięci przeglądarki; wczytaj dane z konta albo z pliku kopii.</section>' : '';
+    if (!S) {
+      const onb = !driveOn() || meta.guest || (meta.on && syncedRun && !syncing && !syncErr);
+      main.innerHTML = broken + viewStart() + (onb ? viewOnboarding() : '');
+      return;
+    }
+    brokenData = false;
+    try {
+      computeIfChanged();
+      const warn = !storageOk ? '<section class="card notice warn" role="alert">Ta przeglądarka nie zapisuje danych. Pobierz kopię danych po każdym treningu (zakładka Profil).</section>'
+        : storePct() >= 80 ? `<section class="card notice warn">Pamięć przeglądarki zajęta w ${storePct()}%. Pobierz kopię danych w Profilu; przy pełnej pamięci nowe treningi nie zapiszą się w tej przeglądarce.</section>` : '';
+      const sa = viewAnalysisId && S.sessions.find((x) => x.id === viewAnalysisId);
+      if (viewAnalysisId && !sa) viewAnalysisId = null;
+      main.innerHTML = warn + (sa ? viewAnalysis(sa) : ({ dzis: viewDzis, plan: viewPlan, postep: viewPostep, profil: viewProfil }[tab] || viewDzis)()) + (trenerOpen ? viewTrener() : '');
+      keepOpen.forEach((k) => { const d = main.querySelector(`details[data-keep="${k}"]`); if (d) d.open = true; });
+    } catch (e) {
+      // granica błędu: zamiast pustego ekranu komunikat i dostęp do kopii danych
+      main.innerHTML = `<section class="card notice warn" role="alert"><h2>Coś poszło nie tak przy wyświetlaniu</h2>
+        <p>Twoje dane są bezpieczne w tej przeglądarce${signedIn() ? ' i na Twoim koncie' : ''}. Pobierz kopię danych i odśwież stronę. Jeśli błąd wraca, wyślij kopię i ten opis autorowi aplikacji.</p>
+        <p class="hint">Opis błędu: ${esc((e && e.message) || e)}</p>
+        <div class="row"><button class="btn" data-act="export">Pobierz kopię danych</button><button class="btn ghost" data-act="reload">Odśwież</button>${tab !== 'dzis' || viewAnalysisId ? '<button class="btn ghost" data-act="tab" data-tab="dzis">Wróć do ekranu Dziś</button>' : ''}</div></section>`;
+      if (window.console) console.error(e);
+    }
   }
   function toast(msg, ms) {
     document.querySelectorAll('.toast').forEach((x) => x.remove());
-    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+    const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t);
     setTimeout(() => t.remove(), ms || 2600);
   }
 
@@ -3716,15 +3950,30 @@ table.plan tr.editor td { background: var(--brand-soft); }
   function onClick(ev) {
     const b = ev.target.closest('[data-act]');
     if (!b || b.tagName === 'INPUT') return;
-    const act = b.getAttribute('data-act');
-    if (act === 'tab') { tab = b.getAttribute('data-tab'); pendingConfirm = null; viewAnalysisId = null; render(); window.scrollTo(0, 0); return; }
+    let act = b.getAttribute('data-act');
+    if (act === 'tab') {
+      tab = b.getAttribute('data-tab'); pendingConfirm = null; viewAnalysisId = null; render(); window.scrollTo(0, 0);
+      const nb = document.querySelector('nav button[aria-current="page"]'); if (nb) nb.focus({ preventScroll: true }); // fokus nie ginie po przełączeniu zakładki
+      return;
+    }
     if (act === 'open-analysis') { viewAnalysisId = b.getAttribute('data-id'); render(); window.scrollTo(0, 0); return; }
     if (act === 'close-analysis') { viewAnalysisId = null; render(); return; }
     if (act === 'install' && installEvt) { const ev = installEvt; ev.prompt(); ev.userChoice.finally(() => { installEvt = null; render(); }); return; }
     if (act === 'import-note-close') { importNote = null; render(); return; }
-    if (act === 'sync') { syncClick(false); return; }
-    if (act === 'drive-connect' || act === 'drive-load') { syncClick(true); return; }
-    if (act === 'drive-off') { driveOff(); return; }
+    if (act === 'sync') { if (!S && signedIn()) { act = 'drive-load'; } else { syncClick(); return; } }
+    if (act === 'drive-load') {
+      if (tokenOk()) { loadFromDrive(); return; }
+      syncErr = null; loginBusy = true; updateSyncUi();
+      signIn().then(() => { loginBusy = false; loadFromDrive(); }, (e) => { loginBusy = false; syncErr = e.message; updateSyncUi(); });
+      return;
+    }
+    if (act === 'login') { loginClick(); return; }
+    if (act === 'guest') { meta.guest = true; syncErr = null; saveMeta(); render(); return; }
+    if (act === 'welcome') { delete meta.guest; saveMeta(); render(); return; }
+    if (act === 'logout-go' || act === 'logout-force') { logoutGo(act === 'logout-force'); return; }
+    if (act === 'delete-account-go') { pendingConfirm = null; deleteAccountGo(); return; }
+    if (act === 'reload') { location.reload(); return; }
+    if (act === 'update') { location.reload(); return; }
     if (act === 'skip-file') { fileDraft = fileQueue.length ? fileQueue.shift() : null; render(); return; }
     if (act === 'redo-morning') { S.mornings = S.mornings.filter((x) => x.date !== today()); save(); render(); return; }
     if (act === 'copy-ai') { trenerOpen = true; trenerTopic = 'pre'; render(); return; }
@@ -3743,9 +3992,10 @@ table.plan tr.editor td { background: var(--brand-soft); }
     }
     if (act === 'reject') { S.decided[b.getAttribute('data-key')] = b.getAttribute('data-to'); save(); render(); return; }
     if (act === 'ask') { pendingConfirm = b.getAttribute('data-what'); render(); return; }
-    if (act === 'cancel') { pendingConfirm = null; importData = null; render(); return; }
+    if (act === 'cancel') { pendingConfirm = null; importData = null; if (syncErr && !syncing) syncErr = null; render(); return; }
     if (act === 'del-session') { const id = b.getAttribute('data-id'); S.sessions = S.sessions.filter((s) => s.id !== id); S.races = S.races.filter((r) => r.id !== id); pendingConfirm = null; save(); render(); toast('Trening usunięty'); return; }
     if (act === 'replan') { delete S.weekPlans[mondayOf(today())]; planEdit = null; save(); render(); toast('Tydzień przeliczony'); return; }
+    if (act === 'full-plan') { fullPlanOpen = !fullPlanOpen; render(); const fp = document.getElementById('full-plan'); if (fp && fullPlanOpen && fp.scrollIntoView) fp.scrollIntoView({ block: 'start' }); return; }
     if (act === 'edit-day') { planEdit = { mon: b.getAttribute('data-mon'), date: b.getAttribute('data-date') }; render(); return; }
     if (act === 'edit-cancel') { planEdit = null; render(); return; }
     if (act === 'edit-apply') {
@@ -3756,11 +4006,7 @@ table.plan tr.editor td { background: var(--brand-soft); }
       toast(w.warnings && w.warnings.length ? 'Zmiana zapisana. Sprawdź ostrzeżenie w planie.' : 'Zmiana zapisana', 4000); return;
     }
     if (act === 'export') { download(`skadra-dane-${today()}.json`, JSON.stringify(S, null, 1)); return; }
-    if (act === 'reset') {
-      try { localStorage.removeItem(KEY); } catch (e) { /* brak zapisu */ }
-      meta = { on: false }; saveMeta(); gTok = null; syncErr = null; syncedRun = false; clearTimeout(syncTimer);
-      S = null; pendingConfirm = null; tab = 'dzis'; render(); return;
-    }
+    if (act === 'reset') { if (signedIn()) return; clearDevice(); render(); toast('Dane usunięte z tej przeglądarki'); return; }
     if (act === 'import-confirm') { S = importData; importData = null; pendingConfirm = null; save(); render(); toast('Dane wczytane'); return; }
   }
   function onChange(ev) {
@@ -3771,9 +4017,8 @@ table.plan tr.editor td { background: var(--brand-soft); }
       const r = new FileReader();
       r.onload = () => {
         try {
-          const d = JSON.parse(r.result);
-          if (!d || !d.profile || !Array.isArray(d.sessions)) throw new Error('format');
-          d.weekPlans = d.weekPlans || {}; d.accepted = d.accepted || []; d.decided = d.decided || {}; d.races = d.races || []; d.predictions = d.predictions || []; d.mornings = d.mornings || [];
+          const d = SY.normalize(JSON.parse(r.result));
+          if (!d) throw new Error('format');
           if (!S) { S = d; tab = 'dzis'; save(); render(); toast('Dane wczytane'); return; }
           importData = d; pendingConfirm = 'import'; render();
         } catch (e) { toast('To nie jest plik z danymi SKADRA'); }
@@ -3792,9 +4037,12 @@ table.plan tr.editor td { background: var(--brand-soft); }
   }
 
   function init() {
-    S = load(); normalizeState(); meta = loadMeta();
+    meta = loadMeta(); S = load(); normalizeState();
+    if (S) { try { storeBytes = (localStorage.getItem(KEY) || '').length; } catch (e) { /* bez pomiaru */ } }
     if (!driveOn()) meta.on = false;
+    if (S) delete meta.guest;
     document.addEventListener('submit', onSubmit);
+    document.addEventListener('click', autoSignIn, true);
     document.addEventListener('click', onClick);
     document.addEventListener('input', onChange);
     document.addEventListener('change', onChange);
@@ -3803,11 +4051,28 @@ table.plan tr.editor td { background: var(--brand-soft); }
     document.addEventListener('drop', (ev) => { if (!S || !ev.dataTransfer || !ev.dataTransfer.files.length) return; ev.preventDefault(); const z = document.querySelector('[data-drop]'); if (z) z.classList.remove('over'); handleWatchFiles(Array.from(ev.dataTransfer.files)); });
     document.addEventListener('pointermove', onChartPointer);
     document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && trenerOpen) { trenerOpen = false; render(); } });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && meta.on && meta.dirty && tokenOk() && !syncing) { clearTimeout(syncTimer); syncNow(); } });
+    // zapis przy wyjściu z aplikacji, pobranie zmian przy powrocie i co 5 minut, dopóki token jest ważny
+    document.addEventListener('visibilitychange', () => {
+      if (!signedIn() || !tokenOk() || syncing) return;
+      if (document.visibilityState === 'hidden' && meta.dirty) { clearTimeout(syncTimer); syncNow(); }
+      if (document.visibilityState === 'visible') scheduleSync(500);
+    });
+    setInterval(() => { if (signedIn() && tokenOk() && !syncing && document.visibilityState === 'visible') syncNow(); }, 300000);
+    // nowa wersja aplikacji: service worker przejął stronę, odświeżenie wczyta nowy kod
+    if ('serviceWorker' in navigator) {
+      const had = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !updateReady) { updateReady = true; showUpdate(); } });
+    }
     try { storeWeeklyPrediction(); } catch (e) { /* prognoza opcjonalna */ }
     render();
   }
-  window.SkadraApp = { init, _state: () => S, _ai: (q) => { compute(); return aiContext(q); }, _sync: () => ({ meta, syncing, syncErr, tokenOk: tokenOk(), syncedRun }), _expire: () => { gExp = Date.now() + 30000; } };
+  function showUpdate() {
+    if (document.querySelector('.update')) return;
+    const d = document.createElement('div'); d.className = 'update'; d.setAttribute('role', 'status');
+    d.innerHTML = '<span>Jest nowa wersja SKADRA.</span><button class="btn small" data-act="update">Odśwież</button>';
+    document.body.appendChild(d);
+  }
+  window.SkadraApp = { init, _state: () => S, _ai: (q) => { compute(); return aiContext(q); }, _sync: () => ({ meta, syncing, syncErr, tokenOk: tokenOk(), syncedRun, loginBusy }), _expire: () => { gExp = Date.now() + 30000; }, _update: showUpdate, _workout: (x, mm) => { computeIfChanged(); return { w: workout(x, mm), paces: ctx.fit && ctx.fit.paces }; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 

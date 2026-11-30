@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>SKADRA: prywatność i zasady</title>
+<meta name="theme-color" content="#1f9d63">
+<style>
+:root { --bg: #f6f7f5; --card: #ffffff; --ink: #1d2320; --muted: #5d6762; --line: #e1e5e2; --accent: #167a4b; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121614; --card: #1b201d; --ink: #e8ece9; --muted: #a2aca6; --line: #2c332f; --accent: #2fb877; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 26px 0 6px; }
+p, li { margin: 6px 0; }
+.muted { color: var(--muted); font-size: 14px; }
+a { color: var(--accent); }
+a.back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">Wróć do aplikacji</a>
+<article>
+<h1>Prywatność i zasady SKADRA</h1>
+<p class="muted">Wersja aplikacji 0.7. Obowiązuje od 30.11.2026.</p>
+
+<h2>W skrócie</h2>
+<ul>
+<li>SKADRA działa w Twojej przeglądarce i nie ma własnego serwera. Autor aplikacji nie dostaje Twoich danych.</li>
+<li>Bez konta dane są tylko w tej przeglądarce (pamięć lokalna przeglądarki).</li>
+<li>Po zalogowaniu kontem Google dane są też w jednym pliku <b>SKADRA-dane.json</b> na Twoim Dysku Google. Aplikacja widzi tylko pliki, które sama utworzyła; nie widzi innych plików na Dysku.</li>
+<li>Nie ma reklam, analityki, plików cookie ani śledzenia.</li>
+</ul>
+
+<h2>Jakie dane zapisuje aplikacja</h2>
+<p>Dane, które wpiszesz albo wczytasz: profil (wiek, płeć, staż biegowy, kilometraż, dni treningowe, cel startowy), treningi (data, rodzaj, czas, dystans, RPE, tętno, warunki), poranną ocenę gotowości (sen, zmęczenie, ból, stres, HRV, tętno spoczynkowe) oraz analizy plików z zegarka. Część z tych danych to dane o zdrowiu.</p>
+<p>Z plików z zegarka aplikacja liczy statystyki i kształt trasy. Nie pokazuje mapy ani współrzędnych miejsca startu.</p>
+
+<h2>Konto Google</h2>
+<p>Logowanie przez Google prosi tylko o zgodę na zakres „pliki Dysku utworzone przez tę aplikację” (drive.file). Na tej podstawie aplikacja:</p>
+<ul>
+<li>odczytuje adres e-mail i nazwę Twojego konta Google, żeby przypisać dane do tego konta i nie pomylić kont na jednym urządzeniu;</li>
+<li>tworzy, czyta i aktualizuje plik SKADRA-dane.json, żeby dane były takie same na Twoich urządzeniach.</li>
+</ul>
+<p>Token logowania Google jest ważny około godziny i trzymany tylko w pamięci otwartej karty. Aplikacja nie zapisuje hasła ani tokenu.</p>
+<p>Wykorzystanie i przekazywanie przez SKADRA informacji otrzymanych z interfejsów API Google jest zgodne z <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">zasadami Google API Services User Data Policy</a>, w tym z wymaganiami dotyczącymi ograniczonego użycia (Limited Use). Dane z Google nie są przekazywane nikomu ani używane do reklam.</p>
+
+<h2>Pytania do czatu AI</h2>
+<p>Przycisk „Zapytaj trenera” kopiuje do schowka Twoje pytanie razem z podsumowaniem danych treningowych. Nic nie jest wysyłane automatycznie: sam decydujesz, czy i do jakiego czatu AI je wkleisz. Po wklejeniu obowiązują zasady prywatności tego czatu.</p>
+
+<h2>Twoje prawa i usuwanie danych</h2>
+<ul>
+<li>Kopię wszystkich danych pobierzesz w Profilu: „Pobierz kopię danych” (plik JSON).</li>
+<li>Bez konta: Profil, „Usuń wszystkie dane” usuwa dane z przeglądarki.</li>
+<li>Z kontem: „Wyloguj” usuwa dane z tego urządzenia (zostają na koncie), a „Usuń dane z konta” przenosi plik SKADRA-dane.json do kosza Dysku Google. Google usuwa pliki z kosza na stałe po 30 dniach; możesz też opróżnić kosz od razu.</li>
+<li>Zgodę dla aplikacji cofniesz w ustawieniach konta Google: <a href="https://myaccount.google.com/connections" rel="noopener">myaccount.google.com/connections</a>.</li>
+</ul>
+
+<h2>Bezpieczeństwo</h2>
+<p>Strona jest serwowana przez HTTPS i ma politykę bezpieczeństwa treści (CSP), która pozwala uruchamiać tylko kod aplikacji i bibliotekę logowania Google. Dane wczytywane z pliku kopii albo z Dysku są sprawdzane przed wyświetleniem. Na wspólnym komputerze wyloguj się po skończeniu pracy.</p>
+
+<h2>Zdrowie</h2>
+<p>SKADRA wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. Przy bólu w klatce piersiowej, duszności, kołataniu serca albo gorączce przerwij trening i skontaktuj się z lekarzem.</p>
+
+<h2>Kontakt i zmiany</h2>
+<p>Pytania i zgłoszenia: strona projektu <a href="https://github.com/RedblackLuc/skadra" rel="noopener">github.com/RedblackLuc/skadra</a>. Zmiany tych zasad pojawią się na tej stronie z nową datą.</p>
+</article>
+</main>
+</body>
+</html>
