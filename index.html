@@ -6,7 +6,7 @@
 <title>SKADRA: trener biegowy</title>
 <meta name="description" content="Trener biegowy: plan do startu, analiza treningów z zegarka, rady przed i po treningu.">
 <meta name="theme-color" content="#1f9d63">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-17aqwoEzK91Dv0tpaICod6+CnAb+9eq2Mk45eK1QUsg=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-F2SweG87NW+gLeT959Z2nvrK/Hwq136mgMzVQDAQ2rw=' 'sha256-R+GfULRgeXr0j9YZwxRQ0SpSGojnuRQBQEXWDpr9jjw=' 'sha256-vO9LoFDp09T1IW88WmI2s89Ud5mP0MhnD5VbqsqegOs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-17aqwoEzK91Dv0tpaICod6+CnAb+9eq2Mk45eK1QUsg=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-F2SweG87NW+gLeT959Z2nvrK/Hwq136mgMzVQDAQ2rw=' 'sha256-R+GfULRgeXr0j9YZwxRQ0SpSGojnuRQBQEXWDpr9jjw=' 'sha256-VZq5ei5R/h5OkjrfvjnhNOc7zKSp+NEit2v7yqtu71M=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -188,9 +188,10 @@ ol.how li { margin: 2px 0; }
 /* drabina stref tętna: najwyższa intensywność na górze */
 .ladder { display: grid; gap: 4px; margin-top: 6px; }
 .zl { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 10px; }
-.zl .zn { align-self: stretch; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 800; color: #fff; background: var(--btn); }
-.zl .zn.z1 { opacity: 0.45; } .zl .zn.z2 { opacity: 0.6; } .zl .zn.z3 { opacity: 0.72; } .zl .zn.z4 { opacity: 0.84; }
-.zl .zn.z5, .zl .zn.z6, .zl .zn.z7 { opacity: 1; }
+/* kolory pełne zamiast przezroczystości: napis w każdej strefie ma kontrast co najmniej 4,5:1 */
+.zl .zn { align-self: stretch; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 800; font-size: 17px; color: #1d2320; background: #e3f4eb; }
+.zl .zn.z2 { background: #b5dfc7; } .zl .zn.z3 { background: #7cc4a0; }
+.zl .zn.z4 { background: #167a4b; color: #fff; } .zl .zn.z5, .zl .zn.z6, .zl .zn.z7 { background: #0f5535; color: #fff; }
 .zl .zr { display: grid; font-size: 14px; } .zl .zr span { color: var(--muted); font-size: 13px; }
 .zl .zp { font-variant-numeric: tabular-nums; font-weight: 700; }
 .update .btn.ghost { color: var(--bg); border-color: var(--bg); }
@@ -208,7 +209,7 @@ ol.how li { margin: 2px 0; }
 <body>
 <header id="hdr"></header>
 <main id="app"></main>
-<footer>SKADRA 0.8 (kod 4019a9e). Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoich plikach na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
+<footer>SKADRA 0.8 (kod 9ac389f). Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoich plikach na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
 <script>
 /* Silnik SKADRA v1.4 (30.11.2026)
  * Jawne reguły treningowe dla biegacza. Bez uczenia maszynowego: moduł Uczenie to średnia ważona
@@ -2818,7 +2819,7 @@ ol.how li { margin: 2px 0; }
   const CONTEXT = [['alkohol', 'alkohol wczoraj'], ['infekcja', 'początek infekcji'], ['podróż', 'podróż, zmiana strefy czasowej']];
   let S = null, brokenData = false, storageOk = true, tab = 'dzis', ctx = {}, pendingConfirm = null, importData = null;
   let fullPlanOpen = false, fileQueue = [], fileDraft = null, viewAnalysisId = null, manualOpen = false, trenerOpen = false, trenerTopic = null, planEdit = null, importNote = null, busy = false, installEvt = null;
-  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync', APP_VER = '0.8', APP_CODE = '4019a9e';
+  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync', APP_VER = '0.8', APP_CODE = '9ac389f';
   const driveOn = () => !!SY && /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(GCID);
   let meta = { on: false }, gTok = null, gExp = 0, gClient = null, gWait = null, gisP = null, loginBusy = false, autoHold = 0, updateReady = false;
   let remoteCache = null, syncing = false, syncAgain = false, syncTimer = null, verifyTimer = null, syncedRun = false, saveCount = 0, syncErr = null, manualSync = false;
@@ -3570,7 +3571,7 @@ ol.how li { margin: 2px 0; }
     why.push(`Obciążenie: ${ctx.status.status.toLowerCase()}. ${cap(ctx.status.reasons.join('; '))}.`);
     if (d.action !== 'DELOAD') (d.reasons || []).filter((x) => !/^(najsłabszy czynnik|gotowość )/.test(x)).forEach((x) => why.push(cap(x) + '.'));
     const planDesc = describe(ctx.planned.display);
-    const tips = CO.pre(preInput(d, show));
+    const tips = CO.pre(preInput(d, show)).filter((x) => !(show.type !== 'wolne' && (x.id === 'pre.sleep' || x.id === 'pre.gap'))); // to samo mówi notatka trenera
     const notes = (d.notes || []).filter((n) => !tips.some((t) => t.id === 'pre.heat' || t.id === 'pre.cold') || !/^(upał|mróz)/.test(n));
     return `<section class="card"><div class="kicker">Przed treningiem</div><div class="verdict"><div class="dot" style="background:${COLOR[color]}" title="${color}"></div><div>
       <div class="head">${esc(d.label)}</div></div></div>
@@ -3723,11 +3724,13 @@ ol.how li { margin: 2px 0; }
     // Odpowiedź daje czat AI poza aplikacją (bez serwera i bez klucza). Ścieżka ma być oczywista: pytanie, wybór czatu, wysłanie.
     return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="trener-h"><div class="sheet-in">
       <div class="row" style="margin-top:0;justify-content:space-between"><h2 id="trener-h" style="margin:0">Zapytaj trenera AI</h2><button class="btn ghost small" data-act="trener-close">Zamknij</button></div>
-      <p class="hint" style="margin-top:8px">Odpowiedź dostaniesz w czacie AI, np. ChatGPT albo Gemini. Aplikacja dołączy do pytania Twoje dane: profil, sen, samopoczucie, treningi z analizą i plan (bez współrzędnych GPS).</p>
-      <ol class="how"><li>Wpisz pytanie albo wybierz przykład.</li><li>Dotknij czat: pytanie z danymi skopiuje się i czat się otworzy.</li><li>W czacie wyślij pytanie. Jeśli pole jest puste, przytrzymaj je i wybierz „Wklej”.</li></ol>
+      <p class="hint" style="margin-top:8px">SKADRA nie odpowiada w tym oknie. Kopiuje Twoje pytanie razem z danymi treningowymi (profil, sen, samopoczucie, treningi z analizą, plan; bez współrzędnych GPS). Wklejasz je do swojej aplikacji czatu AI, np. ChatGPT, Gemini albo podobnej, i tam dostajesz odpowiedź.</p>
+      <ol class="how"><li>Wpisz pytanie albo wybierz przykład.</li><li>Dotknij „Kopiuj pytanie z danymi”.</li><li>Otwórz swoją aplikację czatu AI, przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij.</li></ol>
       <label for="trener-q" class="sr">Twoje pytanie</label><textarea id="trener-q" rows="3" placeholder="Np. czy mróz zmienia tętno na biegu?"></textarea>
       <div class="checks" style="margin-top:8px">${ex.map((q) => `<button type="button" class="chip" data-act="trener-ex">${esc(q)}</button>`).join('')}</div>
-      <div class="row"><button class="btn" data-act="trener-go" data-ai="chatgpt">Kopiuj i otwórz ChatGPT</button><button class="btn ghost" data-act="trener-go" data-ai="gemini">Kopiuj i otwórz Gemini</button><button class="btn ghost" data-act="trener-copy">Tylko kopiuj</button></div>
+      <div class="row"><button class="btn" data-act="trener-copy">Kopiuj pytanie z danymi</button></div>
+      <p class="hint" style="margin:10px 0 0">Albo skopiuj i od razu otwórz czat w przeglądarce:</p>
+      <div class="row" style="margin-top:8px"><button class="btn ghost small" data-act="trener-go" data-ai="chatgpt">Kopiuj i otwórz ChatGPT</button><button class="btn ghost small" data-act="trener-go" data-ai="gemini">Kopiuj i otwórz Gemini</button></div>
       <p class="notice ok" id="trener-done" role="status" hidden></p></div></div>`;
   }
   function aiContext(question) {
@@ -4347,7 +4350,7 @@ ol.how li { margin: 2px 0; }
   function copyText(text, msg) {
     const done = () => {
       const el = document.getElementById('trener-done');
-      const m = msg || 'Skopiowano pytanie z danymi. Otwórz dowolny czat AI, przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij.';
+      const m = msg || 'Skopiowano pytanie z danymi. Teraz otwórz swoją aplikację czatu AI (ChatGPT, Gemini albo podobną), przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij.';
       if (el) { el.textContent = m; el.hidden = false; } else toast(m, 5000);
     };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
@@ -4358,10 +4361,10 @@ ol.how li { margin: 2px 0; }
   const AI_URL = { chatgpt: 'https://chatgpt.com/', gemini: 'https://gemini.google.com/app' };
   const AI_NAME = { chatgpt: 'ChatGPT', gemini: 'Gemini' };
   function askAi(which, text) {
-    const q = encodeURIComponent(text), pre = which === 'chatgpt' && q.length <= 7000;
-    const w = window.open(pre ? AI_URL.chatgpt + '?q=' + q : AI_URL[which], '_blank'); // bez „noopener”: wtedy open() zwraca null i nie wiem, czy karta się otworzyła
+    // bez danych w adresie: adres trafia do historii przeglądarki i logów serwera, a to dane o zdrowiu; pytanie idzie przez schowek
+    const w = window.open(AI_URL[which], '_blank'); // bez „noopener”: wtedy open() zwraca null i nie wiem, czy karta się otworzyła
     if (w) { try { w.opener = null; } catch (e) { /* inna domena */ } }
-    copyText(text, `Skopiowano pytanie z danymi i otwieram ${AI_NAME[which]}. ${pre ? 'Pytanie powinno już być w polu: wyślij je.' : 'W czacie przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij.'} ${pre ? 'Jeśli pole jest puste, przytrzymaj je i wybierz „Wklej”.' : ''}${w === null ? ' Przeglądarka nie otworzyła nowej karty: otwórz czat sam i wklej pytanie.' : ''}`.trim());
+    copyText(text, `Skopiowano pytanie z danymi i otwieram ${AI_NAME[which]}. W czacie przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij.${w === null ? ' Przeglądarka nie otworzyła nowej karty: otwórz czat sam i wklej pytanie.' : ''}`);
   }
   function fallbackCopy(text, done) {
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
