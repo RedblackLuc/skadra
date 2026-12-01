@@ -6,7 +6,7 @@
 <title>SKADRA: trener biegowy</title>
 <meta name="description" content="Trener biegowy: plan do startu, analiza treningów z zegarka, rady przed i po treningu.">
 <meta name="theme-color" content="#1f9d63">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-17aqwoEzK91Dv0tpaICod6+CnAb+9eq2Mk45eK1QUsg=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-F2SweG87NW+gLeT959Z2nvrK/Hwq136mgMzVQDAQ2rw=' 'sha256-R+GfULRgeXr0j9YZwxRQ0SpSGojnuRQBQEXWDpr9jjw=' 'sha256-VZq5ei5R/h5OkjrfvjnhNOc7zKSp+NEit2v7yqtu71M=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-17aqwoEzK91Dv0tpaICod6+CnAb+9eq2Mk45eK1QUsg=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-tsoOsRUDG8tAikObOYLRGU8NG3m0gIPxliuH1w+fGd8=' 'sha256-R+GfULRgeXr0j9YZwxRQ0SpSGojnuRQBQEXWDpr9jjw=' 'sha256-bH7Fgz75yGkQ0DrrYDtyuKM0gFlbgSTelqtv+i1ppi0=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -209,7 +209,7 @@ ol.how li { margin: 2px 0; }
 <body>
 <header id="hdr"></header>
 <main id="app"></main>
-<footer>SKADRA 0.8 (kod 9ac389f). Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoich plikach na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
+<footer>SKADRA 0.8 (kod def0f8f). Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoich plikach na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
 <script>
 /* Silnik SKADRA v1.4 (30.11.2026)
  * Jawne reguły treningowe dla biegacza. Bez uczenia maszynowego: moduł Uczenie to średnia ważona
@@ -2074,14 +2074,16 @@ ol.how li { margin: 2px 0; }
   // inp: {decision:{action}, planned:{type, km, mainKm}, plannedMin, paces, z2:{lo,hi}, hrBroken, morning, lastEasy:{share,by,date}, daysSinceHard, recoveryNeed}
   function pre(inp) {
     const d = inp.decision, m = inp.morning || {}, P = inp.paces, t = [];
-    if (!d || d.action === 'STOP' || d.action === 'REST') {
+    const type0 = (inp.session && inp.session.type) || (inp.planned && inp.planned.type) || 'latwy';
+    // dzień wolny w planie = jak odpoczynek: żadnych rad o rozgrzewce, tempie ani akcencie
+    if (!d || d.action === 'STOP' || d.action === 'REST' || type0 === 'wolne') {
       if (m.sleepH != null && m.sleepH < CFG.sleepMinH) t.push(tip('pre.sleep', 2, 'info', `Dziś odpoczynek. Wieczorem celuj w co najmniej ${CFG.sleepMinH} h snu (ostatnio ${pl(m.sleepH, 1)} h).`, 'Sen to podstawa regeneracji; poniżej 7 h rośnie ryzyko przeciążenia.', SRC.aasm, 'B'));
       return top(t);
     }
     const type = (inp.session && inp.session.type) || (inp.planned && inp.planned.type) || 'latwy';
     if (m.pain >= 1 && m.pain <= 3) t.push(tip('pre.pain', 1, 'warn', `Ból ${m.pain}/10: jeśli w trakcie biegu narasta, przerwij i wracaj marszem.`, 'Ból od 4/10 oznacza dzień bez biegania; niższy wymaga obserwacji w trakcie.', 'Reguła R7 (praktyka, lqai-daily)', 'P'));
     if (m.tempC != null && m.tempC > 25) t.push(tip('pre.heat', 1, 'warn', `Upał ${m.tempC}°C: tempo wolniej o 5–15 s/km, prowadź bieg po RPE i pij, gdy czujesz pragnienie.`, 'W upale to samo tempo kosztuje więcej; picie ponad pragnienie grozi hiponatremią.', SRC.heat + '; ' + SRC.thirst, 'P'));
-    if (m.tempC != null && m.tempC < -5) t.push(tip('pre.cold', 2, 'info', `Mróz ${m.tempC}°C: rozgrzewka ok. 20 min, akcent o jedną strefę łagodniej.`, 'Zimne mięśnie gorzej znoszą szybkie tempo.', 'Reguła D5 (praktyka)', 'P'));
+    if (m.tempC != null && m.tempC < -5) t.push(tip('pre.cold', 2, 'info', HARD.includes(type0) ? `Mróz ${m.tempC}°C: rozgrzewka ok. 20 min, akcent o jedną strefę łagodniej.` : `Mróz ${m.tempC}°C: rozgrzewka ok. 20 min, zacznij wolniej niż zwykle.`, 'Zimne mięśnie gorzej znoszą szybkie tempo.', 'Reguła D5 (praktyka)', 'P'));
     // zachowanie w trakcie: tylko to, czego nie ma w opisie treningu
     const rpeOnly = inp.hrBroken ? ' Czujnik tętna niesprawny: prowadź bieg po tempie i RPE, nie po tętnie.' : '';
     if (type === 'latwy' || type === 'dlugi') {
@@ -2819,7 +2821,7 @@ ol.how li { margin: 2px 0; }
   const CONTEXT = [['alkohol', 'alkohol wczoraj'], ['infekcja', 'początek infekcji'], ['podróż', 'podróż, zmiana strefy czasowej']];
   let S = null, brokenData = false, storageOk = true, tab = 'dzis', ctx = {}, pendingConfirm = null, importData = null;
   let fullPlanOpen = false, fileQueue = [], fileDraft = null, viewAnalysisId = null, manualOpen = false, trenerOpen = false, trenerTopic = null, planEdit = null, importNote = null, busy = false, installEvt = null;
-  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync', APP_VER = '0.8', APP_CODE = '9ac389f';
+  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync', APP_VER = '0.8', APP_CODE = 'def0f8f';
   const driveOn = () => !!SY && /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(GCID);
   let meta = { on: false }, gTok = null, gExp = 0, gClient = null, gWait = null, gisP = null, loginBusy = false, autoHold = 0, updateReady = false;
   let remoteCache = null, syncing = false, syncAgain = false, syncTimer = null, verifyTimer = null, syncedRun = false, saveCount = 0, syncErr = null, manualSync = false;
