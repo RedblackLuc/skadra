@@ -6,7 +6,7 @@
 <title>SKADRA: trener biegowy</title>
 <meta name="description" content="Trener biegowy: plan do startu, analiza treningów z zegarka, rady przed i po treningu.">
 <meta name="theme-color" content="#1f9d63">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-17aqwoEzK91Dv0tpaICod6+CnAb+9eq2Mk45eK1QUsg=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-tsoOsRUDG8tAikObOYLRGU8NG3m0gIPxliuH1w+fGd8=' 'sha256-R+GfULRgeXr0j9YZwxRQ0SpSGojnuRQBQEXWDpr9jjw=' 'sha256-bH7Fgz75yGkQ0DrrYDtyuKM0gFlbgSTelqtv+i1ppi0=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-17aqwoEzK91Dv0tpaICod6+CnAb+9eq2Mk45eK1QUsg=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-tsoOsRUDG8tAikObOYLRGU8NG3m0gIPxliuH1w+fGd8=' 'sha256-R+GfULRgeXr0j9YZwxRQ0SpSGojnuRQBQEXWDpr9jjw=' 'sha256-ar18KLgTd+BPoX1CoFPeJLHG3yE8ptZY+K5tBL4KBxI=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -209,7 +209,7 @@ ol.how li { margin: 2px 0; }
 <body>
 <header id="hdr"></header>
 <main id="app"></main>
-<footer>SKADRA 0.8 (kod def0f8f). Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoich plikach na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
+<footer>SKADRA 0.8.1 (kod cdcd1a0). Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoich plikach na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
 <script>
 /* Silnik SKADRA v1.4 (30.11.2026)
  * Jawne reguły treningowe dla biegacza. Bez uczenia maszynowego: moduł Uczenie to średnia ważona
@@ -2820,8 +2820,8 @@ ol.how li { margin: 2px 0; }
       <h3>Inne</h3><div class="checks">${OTHER_FLAGS.map(([k, n]) => `<label><input type="checkbox" name="flags" value="${k}" ${flags.includes(k) ? 'checked' : ''}>${n}</label>`).join('')}`;
   const CONTEXT = [['alkohol', 'alkohol wczoraj'], ['infekcja', 'początek infekcji'], ['podróż', 'podróż, zmiana strefy czasowej']];
   let S = null, brokenData = false, storageOk = true, tab = 'dzis', ctx = {}, pendingConfirm = null, importData = null;
-  let fullPlanOpen = false, fileQueue = [], fileDraft = null, viewAnalysisId = null, manualOpen = false, trenerOpen = false, trenerTopic = null, planEdit = null, importNote = null, busy = false, installEvt = null;
-  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync', APP_VER = '0.8', APP_CODE = 'def0f8f';
+  let fullPlanOpen = false, fileQueue = [], fileDraft = null, viewAnalysisId = null, manualOpen = false, trenerOpen = false, trenerTopic = null, trenerQ = '', trenerA = '', trenerRes = null, planEdit = null, importNote = null, busy = false, installEvt = null;
+  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync', APP_VER = '0.8.1', APP_CODE = 'cdcd1a0';
   const driveOn = () => !!SY && /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(GCID);
   let meta = { on: false }, gTok = null, gExp = 0, gClient = null, gWait = null, gisP = null, loginBusy = false, autoHold = 0, updateReady = false;
   let remoteCache = null, syncing = false, syncAgain = false, syncTimer = null, verifyTimer = null, syncedRun = false, saveCount = 0, syncErr = null, manualSync = false;
@@ -3072,7 +3072,7 @@ ol.how li { margin: 2px 0; }
   }
   // Pierwsze dotknięcie przycisku po otwarciu aplikacji (i po wygaśnięciu tokenu) loguje w tle i synchronizuje.
   // Pomijam dotknięcia, które same potrzebują „gestu” przeglądarki (wybór pliku, instalacja, kopiowanie) i przyciski logowania.
-  const AUTO_SKIP = 'input, select, textarea, label, a[href], [data-act="install"], [data-act="trener-copy"], [data-act="login"], [data-act="sync"], [data-act="logout-go"], [data-act="logout-force"], [data-act="delete-account-go"], [data-act="export"], [data-act="update"], [data-act="update-later"], [data-act="reload"]';
+  const AUTO_SKIP = 'input, select, textarea, label, a[href], [data-act="install"], [data-act="trener-copy"], [data-act="trener-go"], [data-act="login"], [data-act="sync"], [data-act="logout-go"], [data-act="logout-force"], [data-act="delete-account-go"], [data-act="export"], [data-act="update"], [data-act="update-later"], [data-act="reload"]';
   function autoSignIn(ev) {
     if (!signedIn() || tokenOk() || gWait || loginBusy || syncing || Date.now() < autoHold || !gis()) return;
     const t = ev.target;
@@ -3721,19 +3721,122 @@ ol.how li { margin: 2px 0; }
     week: ['Co zmienić w kolejnym tygodniu?', 'Jak idą przygotowania do mojego celu?'],
     plan: ['Czy ten plan pasuje do mojego celu?', 'Co zrobić, gdy opuszczę trening?']
   };
+  // Trenerem jest Claude w projekcie „Trener Biegowy” (wersja tylko dla właściciela). Ścieżka: pytanie z danymi do Claude,
+  // odpowiedź z powrotem do SKADRA, zmiana planu tylko po akceptacji. Każda ścieżka kończy się widocznym wynikiem.
+  function trenerData() {
+    const p = S.profile, have = ['profil'], miss = [];
+    if (p.goal) have.push('cel'); else miss.push('cel startowy');
+    if (ctx.fit && ctx.fit.vdot) have.push(`forma (VDOT ${dec(ctx.fit.vdot)})`); else miss.push('aktualny start albo test (forma)');
+    if (p.hrBroken) have.push('bez tętna (czujnik niesprawny)');
+    have.push('plan tygodnia');
+    if (ctx.morning) have.push('poranek z dziś'); else miss.push('poranek z dziś (sen, samopoczucie)');
+    const n14 = S.sessions.filter((x) => inRange(x.date, U.addDays(ctx.t, -13), ctx.t)).length;
+    if (n14) have.push(`treningi z 14 dni (${n14})`); else miss.push('treningi z 14 dni');
+    const n7 = S.mornings.filter((x) => inRange(x.date, U.addDays(ctx.t, -6), ctx.t)).length;
+    if (n7) have.push(`poranki z 7 dni (${n7})`);
+    if (ctx.proposals.length) have.push(`propozycje do akceptacji (${ctx.proposals.length})`);
+    return { have, miss };
+  }
+  function trenerResHtml() {
+    const r = trenerRes;
+    if (!r) return '';
+    if (!r.items.length) {
+      const why = r.none ? 'Trener nie zmienia planu.' : 'W odpowiedzi nie ma linii „ZMIANA”.';
+      return `<p class="notice ok" role="status">${why} Plan zostaje bez zmian.${r.none ? '' : ' Jeśli trener radził zmianę, napisz mu w tej samej rozmowie: „Dopisz linię ZMIANA” i wklej odpowiedź jeszcze raz.'}</p>`;
+    }
+    return r.items.map((c, i) => {
+      let tail;
+      if (c.status === 'error') tail = `<p class="notice warn" style="margin:8px 0 0">${esc(c.msg)}</p>`;
+      else if (c.status === 'applied') tail = `<p class="notice ok" style="margin:8px 0 0">Zapisane w planie.</p><div class="row"><button class="btn ghost small" data-act="trener-plan">Pokaż plan</button></div>`;
+      else if (c.status === 'rejected') tail = '<div class="meta">Pominięte, plan bez tej zmiany.</div>';
+      else tail = `<div class="row"><button class="btn small" data-act="trener-accept" data-i="${i}">Akceptuję</button><button class="btn ghost small" data-act="trener-reject" data-i="${i}">Nie teraz</button></div>`;
+      return `<div class="prop"><div>${esc(c.label)}</div>${tail}</div>`;
+    }).join('');
+  }
   function viewTrener() {
     const ex = (TRENER_EX[trenerTopic] || []).concat(['Co jeść przed długim biegiem?']);
-    // Odpowiedź daje czat AI poza aplikacją (bez serwera i bez klucza). Ścieżka ma być oczywista: pytanie, wybór czatu, wysłanie.
+    const dt = trenerData();
     return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="trener-h"><div class="sheet-in">
-      <div class="row" style="margin-top:0;justify-content:space-between"><h2 id="trener-h" style="margin:0">Zapytaj trenera AI</h2><button class="btn ghost small" data-act="trener-close">Zamknij</button></div>
-      <p class="hint" style="margin-top:8px">SKADRA nie odpowiada w tym oknie. Kopiuje Twoje pytanie razem z danymi treningowymi (profil, sen, samopoczucie, treningi z analizą, plan; bez współrzędnych GPS). Wklejasz je do swojej aplikacji czatu AI, np. ChatGPT, Gemini albo podobnej, i tam dostajesz odpowiedź.</p>
-      <ol class="how"><li>Wpisz pytanie albo wybierz przykład.</li><li>Dotknij „Kopiuj pytanie z danymi”.</li><li>Otwórz swoją aplikację czatu AI, przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij.</li></ol>
-      <label for="trener-q" class="sr">Twoje pytanie</label><textarea id="trener-q" rows="3" placeholder="Np. czy mróz zmienia tętno na biegu?"></textarea>
+      <div class="row" style="margin-top:0;justify-content:space-between"><h2 id="trener-h" style="margin:0">Zapytaj trenera</h2><button class="btn ghost small" data-act="trener-close">Zamknij</button></div>
+      <p class="hint" style="margin-top:8px">Trenerem jest Claude w projekcie Trener Biegowy. SKADRA kopiuje pytanie z Twoimi danymi, a Ty wklejasz je w Claude. Gdy trener zmienia plan, wklejasz jego odpowiedź tutaj i zatwierdzasz zmianę.</p>
+      <ol class="how"><li>Wpisz pytanie albo wybierz przykład.</li><li>Dotknij „Kopiuj i otwórz Claude”, zacznij nową rozmowę w projekcie, wklej i wyślij.</li><li>Skopiuj odpowiedź trenera, wróć tutaj (przycisk „Zapytaj trenera”) i wklej ją w polu „Odpowiedź trenera”.</li></ol>
+      <label for="trener-q" class="sr">Twoje pytanie</label><textarea id="trener-q" rows="3" placeholder="Np. czy mróz zmienia tempo na biegu?">${esc(trenerQ)}</textarea>
       <div class="checks" style="margin-top:8px">${ex.map((q) => `<button type="button" class="chip" data-act="trener-ex">${esc(q)}</button>`).join('')}</div>
-      <div class="row"><button class="btn" data-act="trener-copy">Kopiuj pytanie z danymi</button></div>
-      <p class="hint" style="margin:10px 0 0">Albo skopiuj i od razu otwórz czat w przeglądarce:</p>
-      <div class="row" style="margin-top:8px"><button class="btn ghost small" data-act="trener-go" data-ai="chatgpt">Kopiuj i otwórz ChatGPT</button><button class="btn ghost small" data-act="trener-go" data-ai="gemini">Kopiuj i otwórz Gemini</button></div>
-      <p class="notice ok" id="trener-done" role="status" hidden></p></div></div>`;
+      <p class="hint" style="margin:10px 0 0"><b>Idzie do trenera:</b> ${esc(dt.have.join(', '))}.${dt.miss.length ? `<br><b>Brakuje:</b> ${esc(dt.miss.join(', '))}.` : ''}</p>
+      <div class="row"><button class="btn" data-act="trener-go">Kopiuj i otwórz Claude</button><button class="btn ghost small" data-act="trener-copy">Tylko kopiuj</button></div>
+      <p class="notice ok" id="trener-done" role="status" hidden></p>
+      <h3>Odpowiedź trenera</h3>
+      <label for="trener-a" class="sr">Odpowiedź trenera</label><textarea id="trener-a" rows="4" placeholder="Wklej tu całą odpowiedź Claude">${esc(trenerA)}</textarea>
+      <div class="row"><button class="btn" data-act="trener-check">Sprawdź odpowiedź</button></div>
+      <div id="trener-res">${trenerResHtml()}</div></div></div>`;
+  }
+  // Czysta funkcja (testy przez SkadraApp._parseReply): linie „ZMIANA: DD.MM.RRRR; wolne | łatwy | przenieś na DD.MM.RRRR”, „ZMIANA: brak”.
+  function parseCoachReply(text, todayIso) {
+    const out = { found: false, none: false, items: [] };
+    const toIso = (d, m, y) => {
+      d = +d; m = +m;
+      const ty = +todayIso.slice(0, 4);
+      const ys = y ? [y.length === 2 ? 2000 + +y : +y] : [ty - 1, ty, ty + 1];
+      let best = null;
+      ys.forEach((yy) => {
+        const iso = `${yy}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, dd = new Date(iso + 'T12:00:00Z');
+        if (isNaN(dd) || dd.getUTCDate() !== d || dd.getUTCMonth() + 1 !== m) return;
+        const dist = Math.abs(U.dayNum(iso) - U.dayNum(todayIso));
+        if (!best || dist < best.dist) best = { iso, dist };
+      });
+      return best ? best.iso : null;
+    };
+    String(text || '').split(/\r?\n/).forEach((line) => {
+      const mm = line.replace(/[*_`>#]/g, '').match(/^\s*[-•]?\s*ZMIANA\s*:\s*(.*)$/i);
+      if (!mm) return;
+      out.found = true;
+      const body = mm[1].trim();
+      if (/^brak\b/i.test(body)) { out.none = true; return; }
+      const dm = body.match(/(\d{1,2})\.(\d{1,2})(?:\.(\d{4}|\d{2}))?/);
+      const item = { raw: body };
+      if (!dm || !(item.date = toIso(dm[1], dm[2], dm[3]))) { item.error = `Nie rozpoznaję daty w zmianie: „${body}”.`; out.items.push(item); return; }
+      const rest = body.slice(dm.index + dm[0].length);
+      const mv = rest.match(/przenie\S*\s+na\s+(\d{1,2})\.(\d{1,2})(?:\.(\d{4}|\d{2}))?/i);
+      // rodzaj zmiany z początku opisu po dacie; inaczej tylko wtedy, gdy w opisie pasuje dokładnie jeden rodzaj
+      const seg = rest.replace(/^[\s;:,.\-–]+/, '').toLowerCase(), isRest = /wolne|odpocz/, isEasy = /łatwy|latwy|lekki/;
+      const kind = /^przenie/.test(seg) ? 'move' : /^(dzień\s+)?(wolne|odpocz)/.test(seg) ? 'rest' : /^(bieg\s+)?(łatwy|latwy|lekki)/.test(seg) ? 'easy'
+        : mv && !isRest.test(seg) && !isEasy.test(seg) ? 'move' : !mv && isRest.test(seg) && !isEasy.test(seg) ? 'rest' : !mv && isEasy.test(seg) && !isRest.test(seg) ? 'easy' : null;
+      if (kind === 'move') { const to = mv && toIso(mv[1], mv[2], mv[3]); if (to) item.action = 'move:' + to; else item.error = `Nie rozpoznaję daty przeniesienia: „${body}”.`; }
+      else if (kind === 'rest') item.action = 'rest';
+      else if (kind === 'easy') item.action = 'easy';
+      else item.error = `Nie rozumiem tej zmiany: „${body}”. SKADRA przyjmuje: wolne, łatwy albo przenieś na DD.MM.RRRR.`;
+      out.items.push(item);
+    });
+    return out;
+  }
+  // Sprawdzenie zmian wobec planu tego tygodnia: zmieniam tylko dni od dziś do niedzieli, w które plan ma trening.
+  function checkCoachReply(r) {
+    const mon = mondayOf(ctx.t), sun = U.addDays(mon, 6), w = weekPlanFor(ctx.t);
+    const dayTxt = (iso) => `${DAY_NAME[dow(iso)]} ${ddmm(iso)}`;
+    const inWeek = (iso) => U.dayNum(iso) >= U.dayNum(ctx.t) && U.dayNum(iso) <= U.dayNum(sun);
+    r.items.forEach((c) => {
+      c.status = 'pending';
+      if (c.error) { c.status = 'error'; c.msg = c.error; c.label = 'Zmiana nieczytelna'; return; }
+      const s = w.sessions.find((x) => x.date === c.date), title = s ? describe(s).title : '';
+      c.label = `${dayTxt(c.date)}: ${title || 'brak treningu'}`;
+      const fail = (m) => { c.status = 'error'; c.msg = m; };
+      if (U.dayNum(c.date) < U.dayNum(ctx.t)) return fail('Ten dzień już minął, nie zmieniam go.');
+      if (!inWeek(c.date)) return fail(`Zmieniam tylko bieżący tydzień, do niedzieli ${ddmm(sun)}.`);
+      if (!s) return fail(`W planie na ${dayTxt(c.date)} nie ma treningu, więc nie ma czego zmieniać.`);
+      if (c.action === 'rest') c.label += ' → dzień wolny';
+      else if (c.action === 'easy') { if (s.type === 'latwy') return fail('Ten trening to już bieg łatwy.'); c.label += ' → bieg łatwy (dystans według planu)'; }
+      else {
+        const to = c.action.slice(5);
+        if (to === c.date) return fail('Przeniesienie na ten sam dzień niczego nie zmienia.');
+        if (!inWeek(to)) return fail(`Przenoszę tylko w bieżącym tygodniu, od dziś do niedzieli ${ddmm(sun)}.`);
+        c.label += ` → przeniesione na ${dayTxt(to)}${w.sessions.some((x) => x.date === to) ? ' (zamiana dni)' : ''}`;
+      }
+    });
+    return r;
+  }
+  function planChangeRule() {
+    const sun = U.addDays(mondayOf(ctx.t), 6), d = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+    return `ZMIANY PLANU: jeśli zalecasz zmianę w planie, na samym końcu odpowiedzi dopisz po jednej linii na każdą zmianę, dokładnie w jednym z formatów: "ZMIANA: DD.MM.RRRR; wolne", "ZMIANA: DD.MM.RRRR; łatwy" (bieg łatwy zamiast treningu), "ZMIANA: DD.MM.RRRR; przenieś na DD.MM.RRRR". Tylko dni od ${d(ctx.t)} do ${d(sun)}, w które plan tygodnia ma trening. Jeśli nie zalecasz zmiany planu, dopisz na końcu "ZMIANA: brak".`;
   }
   function aiContext(question) {
     const p = S.profile, P = ctx.fit && ctx.fit.paces, d = ctx.decision, r = ctx.ready, f = (x) => U.fmtPace(x);
@@ -3744,6 +3847,7 @@ ol.how li { margin: 2px 0; }
     const L = [
       'Jesteś moim trenerem biegowym. Odpowiadaj po polsku, krótko i konkretnie, jak doświadczony trener.',
       'Zasady: opieraj się na danych poniżej oraz na wiedzy z badań albo uznanej praktyki trenerskiej. Nie wymyślaj liczb; jeśli czegoś brakuje, napisz czego. Nie stawiaj diagnoz: przy bólu, objawach alarmowych albo chorobie kieruj do lekarza lub fizjoterapeuty. Nie łam zasad bezpieczeństwa: ból 4/10 i więcej = bez biegania; długi bieg najwyżej o 10% dłuższy od najdłuższego z 30 dni; co najmniej jeden dzień wolny w tygodniu.',
+      planChangeRule(),
       '', 'MOJE PYTANIE: ' + question, '', `DANE Z MOJEJ APLIKACJI (dziś ${fmtDate(ctx.t)}):`,
       `Profil: ${p.age} lat, ${p.sex === 'K' ? 'kobieta' : 'mężczyzna'}, biegam ${dec(p.years)} lat, ok. ${p.weeklyKm} km tygodniowo, dni biegania: ${(p.days || []).join(', ')}.` + (p.goal ? ` Cel: ${distName(p.goal.distKm)} ${fmtDate(p.goal.date)}.` : ''),
       ctx.fit.vdot ? `Forma: VDOT ${dec(ctx.fit.vdot)} z ${distName(ctx.fit.from.distKm)} w ${U.fmtTime(ctx.fit.from.timeS)}. Tempa: E ${f(P.E[0])}-${f(P.E[1])}, M ${f(P.M)}, T ${f(P.T)}, I ${f(P.I)}${P.R ? ', R ' + f(P.R) : ''} min/km.` : 'Forma: brak aktualnego startu ani testu.',
@@ -4352,21 +4456,19 @@ ol.how li { margin: 2px 0; }
   function copyText(text, msg) {
     const done = () => {
       const el = document.getElementById('trener-done');
-      const m = msg || 'Skopiowano pytanie z danymi. Teraz otwórz swoją aplikację czatu AI (ChatGPT, Gemini albo podobną), przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij.';
+      const m = msg || 'Skopiowano pytanie z danymi. Otwórz Claude, zacznij nową rozmowę w projekcie Trener Biegowy, wklej i wyślij. Odpowiedź wklej tutaj w polu „Odpowiedź trenera”.';
       if (el) { el.textContent = m; el.hidden = false; } else toast(m, 5000);
     };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
     else fallbackCopy(text, done);
   }
-  // Czaty AI: ChatGPT przyjmuje pytanie w adresie (?q=, mechanizm nieudokumentowany), więc krótsze pytania trafiają od razu w pole;
-  // dłuższe i Gemini idą przez schowek. Okno otwieram od razu w dotknięciu, żeby przeglądarka go nie zablokowała.
-  const AI_URL = { chatgpt: 'https://chatgpt.com/', gemini: 'https://gemini.google.com/app' };
-  const AI_NAME = { chatgpt: 'ChatGPT', gemini: 'Gemini' };
-  function askAi(which, text) {
-    // bez danych w adresie: adres trafia do historii przeglądarki i logów serwera, a to dane o zdrowiu; pytanie idzie przez schowek
-    const w = window.open(AI_URL[which], '_blank'); // bez „noopener”: wtedy open() zwraca null i nie wiem, czy karta się otworzyła
+  // Trener: Claude w projekcie „Trener Biegowy”. Pytanie z danymi idzie przez schowek (bez danych w adresie: to dane o zdrowiu).
+  // Okno otwieram od razu w dotknięciu, żeby przeglądarka go nie zablokowała.
+  const CLAUDE_URL = 'https://claude.ai/project/01a1b212-cdfe-71f0-9dbe-e35516418940';
+  function askClaude(text) {
+    const w = window.open(CLAUDE_URL, '_blank'); // bez „noopener”: wtedy open() zwraca null i nie wiem, czy karta się otworzyła
     if (w) { try { w.opener = null; } catch (e) { /* inna domena */ } }
-    copyText(text, `Skopiowano pytanie z danymi i otwieram ${AI_NAME[which]}. W czacie przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij.${w === null ? ' Przeglądarka nie otworzyła nowej karty: otwórz czat sam i wklej pytanie.' : ''}`);
+    copyText(text, `Skopiowano pytanie z danymi i otwieram Claude. Zacznij nową rozmowę w projekcie Trener Biegowy, przytrzymaj pole wpisywania, wybierz „Wklej” i wyślij. Odpowiedź skopiuj i wklej tutaj w polu „Odpowiedź trenera”.${w === null ? ' Przeglądarka nie otworzyła nowej karty: otwórz Claude sam i wklej pytanie.' : ''}`);
   }
   function fallbackCopy(text, done) {
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
@@ -4410,16 +4512,34 @@ ol.how li { margin: 2px 0; }
     if (act === 'redo-morning') { S.mornings = S.mornings.filter((x) => x.date !== today()); save(); render(); return; }
     if (act === 'copy-ai') { trenerOpen = true; trenerTopic = 'pre'; render(); return; }
     if (act === 'trener-open') { trenerOpen = true; trenerTopic = b.getAttribute('data-topic'); render(); const q = document.getElementById('trener-q'); if (q) q.focus(); return; }
-    if (act === 'trener-close') { trenerOpen = false; render(); return; }
-    if (act === 'trener-ex') { const q = document.getElementById('trener-q'); if (q) { q.value = b.textContent; q.focus(); } return; }
+    if (act === 'trener-close') { trenerOpen = false; trenerA = ''; trenerRes = null; render(); return; }
+    if (act === 'trener-ex') { const q = document.getElementById('trener-q'); trenerQ = b.textContent; if (q) { q.value = trenerQ; q.focus(); } return; }
     if (act === 'trener-copy' || act === 'trener-go') {
       const q = document.getElementById('trener-q'), text = q ? q.value.trim() : '';
+      if (q) trenerQ = q.value;
       const out = document.getElementById('trener-done');
       if (!text) { if (out) { out.textContent = 'Najpierw wpisz pytanie albo dotknij jednego z przykładów.'; out.hidden = false; } if (q) q.focus(); return; }
       computeIfChanged();
-      if (act === 'trener-go') askAi(b.getAttribute('data-ai'), aiContext(text)); else copyText(aiContext(text));
+      if (act === 'trener-go') askClaude(aiContext(text)); else copyText(aiContext(text));
       return;
     }
+    if (act === 'trener-check') {
+      const a = document.getElementById('trener-a'); trenerA = a ? a.value : trenerA;
+      if (!trenerA.trim()) { trenerRes = null; render(); toast('Najpierw wklej odpowiedź trenera.'); const a2 = document.getElementById('trener-a'); if (a2) a2.focus(); return; }
+      computeIfChanged(); trenerRes = checkCoachReply(parseCoachReply(trenerA, ctx.t)); render();
+      const res = document.getElementById('trener-res'); if (res && res.scrollIntoView) res.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (act === 'trener-accept' || act === 'trener-reject') {
+      const c = trenerRes && trenerRes.items[+b.getAttribute('data-i')];
+      if (!c || c.status !== 'pending') return;
+      if (act === 'trener-reject') { c.status = 'rejected'; render(); return; }
+      const err = applyPlanEdit(mondayOf(c.date), c.date, c.action);
+      if (err) { c.status = 'error'; c.msg = err; render(); return; }
+      const w = S.weekPlans[mondayOf(c.date)]; c.status = 'applied'; save(); render();
+      toast(w.warnings && w.warnings.length ? 'Plan zmieniony. Sprawdź ostrzeżenie w planie.' : 'Plan zmieniony', 4000); return;
+    }
+    if (act === 'trener-plan') { trenerOpen = false; trenerA = ''; trenerRes = null; tab = 'plan'; render(); window.scrollTo(0, 0); return; }
     if (act === 'manual-open') { manualOpen = true; render(); const f = document.getElementById('session-card'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start' }); return; }
     if (act === 'accept') {
       const key = b.getAttribute('data-key'), to = num(b.getAttribute('data-to'));
@@ -4446,6 +4566,7 @@ ol.how li { margin: 2px 0; }
   }
   function onChange(ev) {
     const el = ev.target;
+    if (el.id === 'trener-q') trenerQ = el.value; else if (el.id === 'trener-a') trenerA = el.value;
     if (el.matches('input[type="range"][data-out]')) { const o = document.getElementById('out-' + el.getAttribute('data-out')); if (o) o.textContent = el.value; }
     if (ev.type === 'change' && el.matches('input[type="file"][data-act="watchfile"]') && el.files && el.files.length) { handleWatchFiles(Array.from(el.files)); el.value = ''; return; }
     if (ev.type === 'change' && el.matches('input[type="file"][data-act="import"]') && el.files && el.files[0]) {
@@ -4513,7 +4634,7 @@ ol.how li { margin: 2px 0; }
       if (el && v && /^[0-9.]+$/.test(String(v.version)) && /^[0-9a-f]{4,12}$/.test(String(v.code))) el.textContent = `Jest nowa wersja SKADRA ${v.version} (kod ${v.code}).${v.code === APP_CODE ? '' : ` Masz ${APP_VER} (kod ${APP_CODE}).`}`;
     }).catch(() => { /* bez numeru */ });
   }
-  window.SkadraApp = { init, _state: () => S, _ai: (q) => { compute(); return aiContext(q); }, _sync: () => ({ meta, syncing, syncErr, tokenOk: tokenOk(), syncedRun, loginBusy }), _expire: () => { gExp = Date.now() + 30000; }, _update: showUpdate, _stored: () => writeChain.then(() => idbGet('state')), _workout: (x, mm) => { computeIfChanged(); return { w: workout(x, mm), paces: ctx.fit && ctx.fit.paces }; } };
+  window.SkadraApp = { init, _state: () => S, _ai: (q) => { compute(); return aiContext(q); }, _parseReply: parseCoachReply, _sync: () => ({ meta, syncing, syncErr, tokenOk: tokenOk(), syncedRun, loginBusy }), _expire: () => { gExp = Date.now() + 30000; }, _update: showUpdate, _stored: () => writeChain.then(() => idbGet('state')), _workout: (x, mm) => { computeIfChanged(); return { w: workout(x, mm), paces: ctx.fit && ctx.fit.paces }; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
