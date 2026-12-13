@@ -6,7 +6,7 @@
 <title>SKADRA: trener biegowy</title>
 <meta name="description" content="Trener biegowy: plan do startu, analiza treningów z zegarka, rady przed i po treningu.">
 <meta name="theme-color" content="#1f9d63">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-17aqwoEzK91Dv0tpaICod6+CnAb+9eq2Mk45eK1QUsg=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-tsoOsRUDG8tAikObOYLRGU8NG3m0gIPxliuH1w+fGd8=' 'sha256-R+GfULRgeXr0j9YZwxRQ0SpSGojnuRQBQEXWDpr9jjw=' 'sha256-ar18KLgTd+BPoX1CoFPeJLHG3yE8ptZY+K5tBL4KBxI=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R3iMOfxyddTvu8geXlSG1+Kd8FptPRExXEAw6yec4Mc=' 'sha256-87veMvtId8sLjqMeqXeyWV4dAkd/v636UN2VXuhD+jQ=' 'sha256-2P6d+Yyca+Cl6PVOynUUidI/T64V7i9FsblqW499pOU=' 'sha256-NPttMzhrW1neCd+HMRXE3csTs5e37hu4rmLmwmSOKQg=' 'sha256-R+GfULRgeXr0j9YZwxRQ0SpSGojnuRQBQEXWDpr9jjw=' 'sha256-Kwj+bkLMI2oqGP7DcGe6wU0d+Xrf1Tw4IqddLzNSCAk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -209,7 +209,7 @@ ol.how li { margin: 2px 0; }
 <body>
 <header id="hdr"></header>
 <main id="app"></main>
-<footer>SKADRA 0.8.1 (kod cdcd1a0). Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoich plikach na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
+<footer>SKADRA 0.9.0 (kod 577d611). Dane zostają w tej przeglądarce, a po zalogowaniu także w Twoich plikach na Dysku Google. Aplikacja wspiera trening, ale nie zastępuje lekarza ani fizjoterapeuty. <a href="privacy.html">Prywatność i zasady</a></footer>
 <script>
 /* Silnik SKADRA v1.4 (30.11.2026)
  * Jawne reguły treningowe dla biegacza. Bez uczenia maszynowego: moduł Uczenie to średnia ważona
@@ -241,7 +241,7 @@ ol.how li { margin: 2px 0; }
       scale010: { highMax: 3, midMax: 6 },      // zmęczenie, bolesność, stres: 0-3 / 4-6 / 7-10
       painMidMax: 2, painLowMax: 3, painStopMin: 4,
       baselineWindowDays: 56, baselineMinN: 14, bandSD: 0.5, recentDays: 7, recentMinN: 3,
-      rhrSpikeBpm: 5, sleepQMidMax: 2
+      rhrSpikeBpm: 5, sleepQMidMax: 2, hybridLowBelow: 60
     },
     decision: { softenMin: 0.10, softenMax: 0.20, heatC: 25, frostC: -5 },
     plan: {
@@ -279,6 +279,7 @@ ol.how li { margin: 2px 0; }
     { id: 'R5', mod: 'Gotowość', text: 'Bolesność mięśni i stres jako czynniki gotowości', level: 'B', src: 'Rothschild i wsp. 2024' },
     { id: 'R6', mod: 'Gotowość', text: 'Progi bolesności i stresu 0-3 / 4-6 / 7-10', level: 'Z', src: 'założenie, do kalibracji' },
     { id: 'R8', mod: 'Gotowość', text: 'Jakość snu 1-5: 1-2 obniża gotowość do ŚREDNIA', level: 'Z', src: 'jakość snu jako wskaźnik samopoczucia: Hooper i Mackinnon 1995; próg założony' },
+    { id: 'R9', mod: 'Gotowość', text: 'HybridCharge z Zepp poniżej 60: poziom ŚREDNIA', level: 'Z', src: 'opis Zepp: HybridCharge 0-59 to niska energia i potrzeba regeneracji; próg producenta, do kalibracji' },
     { id: 'R7', mod: 'Gotowość', text: 'Ból ≥4/10 albo objawy alarmowe: STOP biegania', level: 'P', src: 'lqai-daily, krok 0' },
     { id: 'D1', mod: 'Decyzja', text: 'Kolejność: STOP, przeciążenie, gotowość; przy sprzeczności wybór bardziej zachowawczy', level: 'P', src: 'lqai-daily' },
     { id: 'D2', mod: 'Decyzja', text: 'Gotowość ŚREDNIA: część główna krótsza o 10-20%', level: 'P', src: 'lqai-daily' },
@@ -494,12 +495,13 @@ ol.how li { margin: 2px 0; }
     if (input.stress != null) add('stres', level010(input.stress, cfg.scale010), `${input.stress}/10`);
     if (input.hrvSeries) { const h = hrvAssess(input.hrvSeries, todayIso, cfg); add('HRV', h.level, h.note); if (!h.level) factors.push({ name: 'HRV', level: null, note: h.note }); }
     if (input.rhrSeries) { const r = rhrAssess(input.rhrSeries, todayIso, cfg); add('tętno spoczynkowe', r.level, r.note); }
+    if (input.hybrid != null && isFinite(input.hybrid)) { const low = input.hybrid < (cfg.hybridLowBelow || 60); add('HybridCharge', low ? 'ŚREDNIA' : 'WYSOKA', `${input.hybrid}/100${low ? ', według Zepp niska energia' : ''}`); }
     const scored = factors.filter((f) => f.level);
     if (!scored.length) return { level: null, weakest: [], factors, note: 'brak danych gotowości', rules: ['R1'] };
     let level = scored.reduce((acc, f) => lower(acc, f.level), 'WYSOKA');
     const weakest = scored.filter((f) => f.level === level).map((f) => f.name);
     if (input.context && input.context.length && level !== 'NISKA') { level = LEVELS[LEVELS.indexOf(level) - 1]; weakest.push('kontekst: ' + input.context.join(', ')); }
-    return { level, weakest, lowCount: scored.filter((f) => f.level === 'NISKA').length, factors, rules: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R8'] };
+    return { level, weakest, lowCount: scored.filter((f) => f.level === 'NISKA').length, factors, rules: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R8', 'R9'] };
   }
 
   // ======================================================================
@@ -2207,6 +2209,7 @@ ol.how li { margin: 2px 0; }
       if (isNum(m.pain) && m.pain >= 1) parts.push(`ból ${m.pain}/10`);
       if (isNum(m.stress) && m.stress >= 6) parts.push(`stres ${m.stress}/10`);
       if (hrvF && !inp.hrBroken) parts.push(hrvF.note);
+      if (isNum(m.hybrid)) parts.push(`HybridCharge ${m.hybrid}/100${m.hybrid < 60 ? ' (według Zepp niska energia)' : ''}`);
       (m.context || []).forEach((c) => parts.push(c === 'alkohol' ? 'alkohol wczoraj' : c === 'infekcja' ? 'początek infekcji' : c === 'podróż' ? 'podróż' : c));
       add(`Rano: ${parts.join(', ')}.${r && r.level && r.level !== 'STOP' ? ` Gotowość ${r.level.toLowerCase()}.` : ''}`);
     } else if (inp.isToday) add('Nie ma jeszcze porannej oceny, więc nie wiem, jak się dziś czujesz. Wypełnij ją przed treningiem (ok. 30 s), a dopasuję trening.');
@@ -2821,7 +2824,8 @@ ol.how li { margin: 2px 0; }
   const CONTEXT = [['alkohol', 'alkohol wczoraj'], ['infekcja', 'początek infekcji'], ['podróż', 'podróż, zmiana strefy czasowej']];
   let S = null, brokenData = false, storageOk = true, tab = 'dzis', ctx = {}, pendingConfirm = null, importData = null;
   let fullPlanOpen = false, fileQueue = [], fileDraft = null, viewAnalysisId = null, manualOpen = false, trenerOpen = false, trenerTopic = null, trenerQ = '', trenerA = '', trenerRes = null, planEdit = null, importNote = null, busy = false, installEvt = null;
-  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync', APP_VER = '0.8.1', APP_CODE = 'cdcd1a0';
+  let mDraft = null, zeppBusy = null, zeppRes = null; // poranek: wpisane wartości, odczyt screenów Zepp
+  const SY = window.SkadraSync, GCID = '736141338766-vh5lvdf7f9g3fddagjqe6kc3a16e6qkl.apps.googleusercontent.com', SYNC_KEY = 'skadra.sync', APP_VER = '0.9.0', APP_CODE = '577d611';
   const driveOn = () => !!SY && /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(GCID);
   let meta = { on: false }, gTok = null, gExp = 0, gClient = null, gWait = null, gisP = null, loginBusy = false, autoHold = 0, updateReady = false;
   let remoteCache = null, syncing = false, syncAgain = false, syncTimer = null, verifyTimer = null, syncedRun = false, saveCount = 0, syncErr = null, manualSync = false;
@@ -3248,7 +3252,7 @@ ol.how li { margin: 2px 0; }
     const rhr = off ? [] : S.mornings.filter((x) => x.rhr).map((x) => ({ date: x.date, bpm: x.rhr }));
     return E.readiness.readiness({
       sleepH: m.sleepH, sleepQ: m.sleepQ, sleepNormH: ctx.learner ? ctx.learner.applied.sleepNormH : 7.5,
-      fatigue: m.fatigue, pain: m.pain, soreness: m.soreness, stress: m.stress,
+      fatigue: m.fatigue, pain: m.pain, soreness: m.soreness, stress: m.stress, hybrid: m.hybrid,
       hrvSeries: hrv.length ? hrv : undefined, rhrSeries: rhr.length ? rhr : undefined,
       context: m.context || [], redFlags: m.redFlags || []
     }, m.date, ctx.pc ? ctx.pc.config.readiness : E.CONFIG.readiness);
@@ -3533,28 +3537,93 @@ ol.how li { margin: 2px 0; }
       <p class="hint" id="form-msg"></p></form></section>`;
   }
 
+  // poranek: wartości z formularza (żeby nie znikały po odświeżeniu ekranu) i odczyt screenów Zepp
+  const ZEPP_KEYS = { sleepH: 'sleepMin', sleepQ: 'sleepQ', hrv: 'hrv', rhr: 'rhr', hybrid: 'hybrid' };
+  const hmin = (m) => `${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+  function morningDraft(f) {
+    const fd = new FormData(f), d = {};
+    for (const k of ['sleepH', 'sleepQ', 'tempC', 'hrv', 'rhr', 'hybrid', 'fatigue', 'soreness', 'pain', 'stress']) d[k] = fd.get(k);
+    d.context = fd.getAll('context'); d.redFlags = fd.getAll('redFlags');
+    return Object.assign({}, mDraft, d);
+  }
+  function applyZepp(r) {
+    const v = r.values, d = mDraft = Object.assign({}, mDraft), from = d.fromZepp = {};
+    if (v.sleepMin != null) { d.sleepH = String(Math.round(v.sleepMin / 60 * 100) / 100); from.sleepH = 1; }
+    if (v.sleepQ != null) { d.sleepQ = String(v.sleepQ); from.sleepQ = 1; }
+    for (const k of ['hrv', 'rhr', 'hybrid']) if (v[k] != null) { d[k] = String(v[k]); from[k] = 1; }
+    d.unsure = (r.unsure || []).map((k) => Object.keys(ZEPP_KEYS).find((f) => ZEPP_KEYS[f] === k)).filter(Boolean);
+    d.zepp = Object.assign({}, v);
+  }
+  function zeppSummary(v) {
+    const p = [];
+    if (v.hybrid != null) p.push(`HybridCharge ${v.hybrid}${v.hybridAt != null ? ` (o ${hmin(v.hybridAt)})` : ''}`);
+    if (v.sleepScore != null) p.push(`wynik snu ${v.sleepScore}${v.sleepLabel ? ` (${v.sleepLabel.toLowerCase()})` : ''}`);
+    if (v.sleepMin != null) p.push(`sen ${hmin(v.sleepMin)}${v.bed != null && v.wake != null ? ` (${hmin(v.bed)}–${hmin(v.wake)})` : ''}`);
+    if (v.remMin != null) p.push(`REM ${hmin(v.remMin)}`);
+    if (v.deepMin != null) p.push(`głęboki ${hmin(v.deepMin)}`);
+    if (v.awakeMin != null) p.push(`przebudzenia ${hmin(v.awakeMin)}`);
+    if (v.sleepReg != null) p.push(`regularność snu ${v.sleepReg}`);
+    if (v.hrv != null) p.push(`HRV ${v.hrv}`);
+    if (v.rhr != null) p.push(`tętno spoczynkowe ${v.rhr}`);
+    if (v.vo2max != null) p.push(`VO2max ${v.vo2max}`);
+    return p.join(', ');
+  }
+  function viewZepp() {
+    const btn = `<label class="btn file-btn${zeppBusy ? ' disabled' : ''}">Wczytaj screeny z Zepp<input type="file" accept="image/*" multiple data-act="zepp" hidden ${zeppBusy ? 'disabled' : ''}></label>`;
+    let body = '<p class="hint">Zaznacz naraz screeny z Zepp: HybridCharge, Sen i listę metryk. Aplikacja odczyta liczby i wpisze je poniżej. Odczyt dzieje się w telefonie.</p>';
+    if (zeppBusy) body = `<p class="hint" id="zepp-status" role="status">${esc(zeppBusy)}</p>`;
+    else if (zeppRes && zeppRes.error) body = `<p class="notice warn" role="alert">${esc(zeppRes.error)}</p>`;
+    else if (zeppRes) {
+      const sum = zeppSummary(zeppRes.values), un = mDraft && mDraft.unsure && mDraft.unsure.length;
+      body = `<div class="notice" role="status"><p><b>Odczytane z Zepp:</b> ${esc(sum)}.</p><p>Sprawdź liczby w polach oznaczonych „z Zepp”${un ? ' (te z dopiskiem „sprawdź” odczytałem niepewnie)' : ''}, uzupełnij resztę i dotknij „Oceń gotowość”.</p>${zeppRes.notes.length ? `<ul>${zeppRes.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`;
+    }
+    return `<div class="zepp"><div class="row">${btn}</div>${body}</div>`;
+  }
   function viewMorning() {
-    const last = S.mornings.slice().sort(byDate).pop();
-    const sleep = last ? last.sleepH : (S.profile.sleepH || 7.5);
+    const last = S.mornings.slice().sort(byDate).pop(), d = mDraft || {}, fz = d.fromZepp || {}, un = d.unsure || [];
+    const val = (k, def) => (d[k] != null && d[k] !== '' ? d[k] : def);
+    const sub = (k, def) => (fz[k] ? (un.includes(k) ? 'z Zepp: sprawdź' : 'z Zepp') : def);
+    const sleep = val('sleepH', last ? last.sleepH : (S.profile.sleepH || 7.5)), sq = val('sleepQ', '');
+    const ctxOn = d.context || [], redOn = d.redFlags || [];
+    const sleepSub = sub('sleepH', '') + (fz.sleepH && isFinite(+sleep) ? `${sub('sleepH', '') ? ', ' : ''}${hmin(+sleep * 60)}` : '');
     return `<section class="card"><div class="kicker">Przed treningiem</div><h2>Dzień dobry${S.profile.name ? ', ' + esc(S.profile.name) : ''}. Jak się dziś czujesz?</h2>
-      <p class="hint">Kilka pytań, około 30 sekund. Na tej podstawie aplikacja zdecyduje, co robisz dziś.</p>
+      ${viewZepp()}
       <form data-form="morning"><div class="grid">
-        ${field('Sen dzisiejszej nocy (h)', `<input type="number" name="sleepH" min="0" max="14" step="0.25" required value="${sleep}">`)}
-        ${field('Jakość snu', `<select name="sleepQ" required><option value="">wybierz</option>${[[5, 'bardzo dobra'], [4, 'dobra'], [3, 'średnia'], [2, 'słaba'], [1, 'bardzo słaba']].map(([v, n]) => `<option value="${v}">${v}: ${n}</option>`).join('')}</select>`)}
-        ${field('Temperatura na treningu (°C)', `<input type="number" name="tempC" min="-30" max="45" step="1" placeholder="z prognozy pogody">`)}
-        ${S.profile.hrBroken ? '' : field('HRV z zegarka (ms)', `<input type="number" name="hrv" min="5" max="250" step="1">`, 'opcjonalnie')}
-        ${S.profile.hrBroken ? '' : field('Tętno spoczynkowe', `<input type="number" name="rhr" min="25" max="120" step="1">`, 'opcjonalnie')}
+        ${field('Sen dzisiejszej nocy (h)', `<input type="number" name="sleepH" min="0" max="14" step="0.01" required value="${esc(sleep)}">`, sleepSub)}
+        ${field('Jakość snu', `<select name="sleepQ" required><option value="">wybierz</option>${[[5, 'bardzo dobra'], [4, 'dobra'], [3, 'średnia'], [2, 'słaba'], [1, 'bardzo słaba']].map(([v, n]) => `<option value="${v}" ${String(sq) === String(v) ? 'selected' : ''}>${v}: ${n}</option>`).join('')}</select>`, sub('sleepQ', ''))}
+        ${field('HybridCharge z Zepp (0-100)', `<input type="number" name="hybrid" min="0" max="100" step="1" value="${esc(val('hybrid', ''))}">`, sub('hybrid', 'opcjonalnie'))}
+        ${field('Temperatura na treningu (°C)', `<input type="number" name="tempC" min="-30" max="45" step="1" placeholder="z prognozy pogody" value="${esc(val('tempC', ''))}">`)}
+        ${S.profile.hrBroken ? '' : field('HRV z zegarka (ms)', `<input type="number" name="hrv" min="5" max="250" step="1" value="${esc(val('hrv', ''))}">`, sub('hrv', 'opcjonalnie'))}
+        ${S.profile.hrBroken ? '' : field('Tętno spoczynkowe', `<input type="number" name="rhr" min="25" max="120" step="1" value="${esc(val('rhr', ''))}">`, sub('rhr', 'opcjonalnie'))}
       </div><div class="grid" style="margin-top:12px">
-        ${rangeField('fatigue', 'Zmęczenie', 2, '0 świeży, 10 wyczerpany')}
-        ${rangeField('soreness', 'Bolesność mięśni', 2, '0 brak, 10 bardzo bolą')}
-        ${rangeField('pain', 'Ból (staw, ścięgno, kość)', 0, '0 brak, 4 i więcej = bez biegania')}
-        ${rangeField('stress', 'Stres w życiu', 2, '0 spokój, 10 bardzo duży')}
+        ${rangeField('fatigue', 'Zmęczenie', val('fatigue', 2), '0 świeży, 10 wyczerpany')}
+        ${rangeField('soreness', 'Bolesność mięśni', val('soreness', 2), '0 brak, 10 bardzo bolą')}
+        ${rangeField('pain', 'Ból (staw, ścięgno, kość)', val('pain', 0), '0 brak, 4 i więcej = bez biegania')}
+        ${rangeField('stress', 'Stres w życiu', val('stress', 2), '0 spokój, 10 bardzo duży')}
       </div>
       <h3>Czy coś z tego dotyczy Cię dziś?</h3>
-      <div class="checks">${CONTEXT.map(([k, n]) => `<label><input type="checkbox" name="context" value="${k}">${n}</label>`).join('')}</div>
+      <div class="checks">${CONTEXT.map(([k, n]) => `<label><input type="checkbox" name="context" value="${k}" ${ctxOn.includes(k) ? 'checked' : ''}>${n}</label>`).join('')}</div>
       <h3>Objawy alarmowe</h3>
-      <div class="checks">${RED_FLAGS.map((n) => `<label><input type="checkbox" name="redFlags" value="${n}">${n}</label>`).join('')}</div>
+      <div class="checks">${RED_FLAGS.map((n) => `<label><input type="checkbox" name="redFlags" value="${n}" ${redOn.includes(n) ? 'checked' : ''}>${n}</label>`).join('')}</div>
       <div class="row"><button class="btn" type="submit">Oceń gotowość</button></div></form></section>`;
+  }
+  let zeppLoad = null;
+  const loadZeppOcr = () => zeppLoad || (zeppLoad = new Promise((ok, bad) => {
+    if (window.ZeppOCR) return ok();
+    const sc = document.createElement('script'); sc.src = 'ocr/zepp.js?v=' + APP_CODE; sc.onload = ok;
+    sc.onerror = () => { zeppLoad = null; bad(new Error('Nie udało się wczytać odczytu screenów. Sprawdź internet i spróbuj jeszcze raz.')); };
+    document.head.appendChild(sc);
+  }));
+  async function runZepp(files) {
+    const f = document.querySelector('form[data-form="morning"]'); if (f) mDraft = morningDraft(f);
+    zeppBusy = 'Przygotowuję odczyt…'; zeppRes = null; render();
+    try {
+      await loadZeppOcr();
+      const r = await window.ZeppOCR.read(files, (t) => { zeppBusy = t; const el = document.getElementById('zepp-status'); if (el) el.textContent = t; });
+      if (!Object.keys(r.values).length) zeppRes = { error: 'Nie odczytałem żadnych liczb. Wczytaj screeny z Zepp (HybridCharge, Sen, lista metryk) zrobione w całości, bez przycinania.' + (r.notes.length ? ' ' + r.notes.join(' ') : '') };
+      else { zeppRes = r; applyZepp(r); }
+    } catch (e) { zeppRes = { error: (e && e.message) || 'Odczyt się nie udał. Spróbuj jeszcze raz.' }; }
+    zeppBusy = null; render();
   }
 
   function viewVerdict() {
@@ -3860,7 +3929,7 @@ ol.how li { margin: 2px 0; }
       ...(() => { try { const ws = projection(); return ws.length ? ['Prognoza kolejnych tygodni:'].concat(ws.map((x) => '- ' + weekSummary(x).replace(/&[a-z]+;/g, ''))) : []; } catch (e) { return []; } })(),
       'Treningi z 14 dni:', ...(sess14.length ? sess14.map((s) => `- ${fmtDate(s.date)}: ${TYPE[s.type] || s.type}, ${s.minutes} min${s.km ? ', ' + dec(s.km, 2) + ' km' : ''}, RPE ${s.rpe}${s.flags && s.flags.length ? ', warunki: ' + s.flags.map((f) => FLAG_PL[f] || f).join(', ') : ''}${aiAnalysisLine(s)}`) : ['- brak']),
       ...(last ? [`Rady aplikacji po ostatnim treningu (${fmtDate(last.date)}):`].concat(tipLines(postTips(last))) : []),
-      'Poranki z 7 dni:', ...(morn7.length ? morn7.map((m) => `- ${fmtDate(m.date)}: sen ${m.sleepH} h${m.sleepQ ? ' (jakość ' + m.sleepQ + '/5)' : ''}, zmęczenie ${m.fatigue}, bolesność ${m.soreness}, ból ${m.pain}, stres ${m.stress}${m.hrv && !p.hrBroken ? ', HRV ' + m.hrv : ''}${m.rhr && !p.hrBroken ? ', tętno spocz. ' + m.rhr : ''}`) : ['- brak']),
+      'Poranki z 7 dni:', ...(morn7.length ? morn7.map((m) => `- ${fmtDate(m.date)}: sen ${m.sleepH} h${m.sleepQ ? ' (jakość ' + m.sleepQ + '/5)' : ''}, zmęczenie ${m.fatigue}, bolesność ${m.soreness}, ból ${m.pain}, stres ${m.stress}${m.hrv && !p.hrBroken ? ', HRV ' + m.hrv : ''}${m.rhr && !p.hrBroken ? ', tętno spocz. ' + m.rhr : ''}${m.hybrid != null ? ', HybridCharge ' + m.hybrid : ''}${m.zepp && m.zepp.sleepScore != null ? ', wynik snu Zepp ' + m.zepp.sleepScore : ''}`) : ['- brak']),
       ...(weekTips().length ? ['Wskazówki aplikacji na kolejny tydzień:'].concat(tipLines(weekTips())) : []),
       `Czego aplikacja się nauczyła: tętno maks. ${ctx.pc.hrmax}, norma snu ${dec(ctx.pc.config.readiness.sleepNormH, 2)} h, regeneracja po akcentach: ${Object.keys(ctx.pc.recoveryDays || {}).map((k) => `${TYPE[k] || k} ${dec(ctx.pc.recoveryDays[k])} d`).join(', ')}.`,
       ctx.proposals.length ? 'Propozycje zmian czekające na akceptację: ' + ctx.proposals.map((x) => x.text).join('; ') + '.' : ''
@@ -4409,6 +4478,9 @@ ol.how li { margin: 2px 0; }
         fatigue: num(fd.get('fatigue')), soreness: num(fd.get('soreness')), pain: num(fd.get('pain')), stress: num(fd.get('stress')),
         context: fd.getAll('context'), redFlags: fd.getAll('redFlags')
       };
+      const hy = num(fd.get('hybrid')); if (hy != null) m.hybrid = hy;
+      if (mDraft && mDraft.zepp) m.zepp = mDraft.zepp;
+      mDraft = null; zeppRes = null;
       S.mornings = S.mornings.filter((x) => x.date !== m.date);
       compute();
       m.level = readinessFor(m).level;
@@ -4569,6 +4641,8 @@ ol.how li { margin: 2px 0; }
     if (el.id === 'trener-q') trenerQ = el.value; else if (el.id === 'trener-a') trenerA = el.value;
     if (el.matches('input[type="range"][data-out]')) { const o = document.getElementById('out-' + el.getAttribute('data-out')); if (o) o.textContent = el.value; }
     if (ev.type === 'change' && el.matches('input[type="file"][data-act="watchfile"]') && el.files && el.files.length) { handleWatchFiles(Array.from(el.files)); el.value = ''; return; }
+    if (ev.type === 'change' && el.matches('input[type="file"][data-act="zepp"]') && el.files && el.files.length) { const fs = Array.from(el.files); el.value = ''; runZepp(fs); return; }
+    if (el.form && el.form.matches('form[data-form="morning"]')) mDraft = morningDraft(el.form);
     if (ev.type === 'change' && el.matches('input[type="file"][data-act="import"]') && el.files && el.files[0]) {
       const r = new FileReader();
       r.onload = () => {
